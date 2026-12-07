@@ -54,8 +54,8 @@
         <div class="apt-topbar-left">Red Light Therapy OEM/ODM Manufacturer</div>
         <div class="apt-topbar-center"><span>Official Site Only:</span> <a href="${origin}/" class="apt-topbar-domain">www.aptredlight.com</a> <span class="apt-topbar-sep" aria-hidden="true">|</span> <span class="apt-topbar-warning">Beware of Counterfeits</span></div>
         <div class="apt-topbar-right">
-          <a href="tel:+8619886138328" class="apt-topbar-link" aria-label="Phone +86 198 8613 8328">${icon("phone")}<span>+86 198 8613 8328</span></a>
-          <a href="mailto:info@aptredlight.com" class="apt-topbar-link" aria-label="Email info@aptredlight.com">${icon("mail")}<span>info@aptredlight.com</span></a>
+          <a href="tel:+8618823435519" class="apt-topbar-link" aria-label="Phone +86 188 2343 5519">${icon("phone")}<span>+86 188 2343 5519</span></a>
+          <a href="mailto:HELLO@APTREDLIGHT.COM" class="apt-topbar-link" aria-label="Email HELLO@APTREDLIGHT.COM">${icon("mail")}<span>HELLO@APTREDLIGHT.COM</span></a>
         </div>
       </div></div>
       <div class="apt-mainbar"><div class="apt-mainbar-inner">

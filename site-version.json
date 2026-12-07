@@ -1,9 +1,13 @@
 {
   "brand": "APTREDLIGHT",
-  "version": "90",
-  "release": "2026.12.07.90",
+  "version": "91",
+  "release": "2026.12.07.91",
   "homepage": "https://www.aptredlight.com/",
   "updated": [
-    "about-factory-video-poster"
+    "public-contact-details",
+    "footer-english-copy",
+    "factory-gallery",
+    "solutions-heading-hierarchy",
+    "app-privacy-heading-hierarchy"
   ]
 }
