@@ -3,5 +3,13 @@
   "version": "89",
   "release": "2026.12.07.89",
   "homepage": "https://www.aptredlight.com/",
-  "updated": ["site-header", "homepage", "language-home-redirects"]
+  "updated": [
+    "site-header",
+    "homepage",
+    "language-home-redirects",
+    "homepage-h1",
+    "about-aptredlight",
+    "customer-reviews",
+    "footer-contact"
+  ]
 }
