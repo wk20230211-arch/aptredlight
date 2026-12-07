@@ -5,7 +5,11 @@
   z-index: 1000;
   width: 100%;
 }
-html:has(#aptSiteHeader) { scroll-padding-top: 7.5rem; }
+:root {
+  --apt-mainbar-height: clamp(66px, 5vw, 86px);
+  --apt-masthead-height: calc(var(--apt-mainbar-height) + 1px);
+}
+html:has(#aptSiteHeader) { scroll-padding-top: var(--apt-masthead-height); }
 #aptSiteHeader {
   --apt-ink: #121519;
   --apt-muted: #555b65;
@@ -55,38 +59,17 @@ html:has(#aptSiteHeader) { scroll-padding-top: 7.5rem; }
   outline: 2px solid var(--apt-red);
   outline-offset: 3px;
 }
-#aptSiteHeader :is(.apt-mainbar-inner, .apt-topbar-inner) {
+#aptSiteHeader .apt-mainbar-inner {
   width: min(100%, 1640px);
   margin-inline: auto;
   padding-inline: var(--apt-gutter);
 }
-#aptSiteHeader .apt-topbar {
-  color: #f2f2f3;
-  background: #111418;
-  font-size: 0.76rem;
-  line-height: 1.35;
-  letter-spacing: .015em;
+/* Hide the manufacturer/contact notice on both rendered and hydrated headers. */
+#aptSiteHeader > .apt-topbar,
+body.page-template-awp > .official-bar { display: none; }
+html.apt-global-header-ready body.acu-page .acu-subnav {
+  top: var(--apt-masthead-height);
 }
-#aptSiteHeader .apt-topbar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: 1.25rem;
-  min-height: 32px;
-}
-#aptSiteHeader :is(.apt-topbar-center, .apt-topbar-right, .apt-topbar-link) {
-  display: inline-flex;
-  align-items: center;
-}
-#aptSiteHeader .apt-topbar-center { gap: .37rem; }
-#aptSiteHeader .apt-topbar-right { gap: clamp(.8rem, 1.4vw, 1.6rem); }
-#aptSiteHeader .apt-topbar-link { gap: .4rem; white-space: nowrap; }
-#aptSiteHeader .apt-topbar-domain { color: #fff; font-weight: 600; }
-#aptSiteHeader .apt-topbar-sep { color: #828790; margin-inline: .12rem; }
-#aptSiteHeader .apt-topbar-warning { color: #d7d9de; }
-#aptSiteHeader .apt-topbar a { padding-block: .4rem; }
-#aptSiteHeader .apt-topbar a:hover { color: var(--apt-rose); }
-#aptSiteHeader .apt-topbar a:focus-visible { outline-color: var(--apt-rose); outline-offset: 1px; }
 #aptSiteHeader .apt-icon-sm { display: inline-block; width: .9rem; height: .9rem; flex: none; }
 #aptSiteHeader .apt-icon-md { display: block; width: 21px; height: 21px; flex: none; }
 
@@ -96,7 +79,7 @@ html:has(#aptSiteHeader) { scroll-padding-top: 7.5rem; }
   align-items: center;
   justify-content: space-between;
   gap: clamp(12px, 2vw, 36px);
-  min-height: clamp(66px, 5vw, 86px);
+  min-height: var(--apt-mainbar-height);
 }
 #aptSiteHeader .apt-brand {
   display: inline-flex;
@@ -283,8 +266,8 @@ html:has(#aptSiteHeader) { scroll-padding-top: 7.5rem; }
 
 @media (max-width: 1180px) {
   #aptSiteHeader { --apt-gutter: clamp(16px, 3vw, 32px); }
-  #aptSiteHeader .apt-topbar-center { display: none; }
-  #aptSiteHeader .apt-mainbar-inner { gap: 12px; min-height: 68px; }
+  :root { --apt-mainbar-height: 68px; }
+  #aptSiteHeader .apt-mainbar-inner { gap: 12px; }
   #aptSiteHeader .apt-brand-logo { width: clamp(165px, 21vw, 220px); }
   #aptSiteHeader .apt-mobile-toggle {
     display: inline-flex;
@@ -309,8 +292,8 @@ html:has(#aptSiteHeader) { scroll-padding-top: 7.5rem; }
     inset: 100% 0 auto;
     display: none;
     width: 100%;
-    max-height: calc(100vh - 106px);
-    max-height: calc(100dvh - 106px);
+    max-height: calc(100vh - var(--apt-masthead-height));
+    max-height: calc(100dvh - var(--apt-masthead-height));
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 8px var(--apt-gutter) 20px;
@@ -341,15 +324,13 @@ html:has(#aptSiteHeader) { scroll-padding-top: 7.5rem; }
 }
 @media (max-width: 720px) {
   #aptSiteHeader { --apt-gutter: 14px; }
-  #aptSiteHeader .apt-topbar-left { display: none; }
-  #aptSiteHeader .apt-topbar-inner { justify-content: center; min-height: 29px; padding-inline: 8px; }
-  #aptSiteHeader .apt-mainbar-inner { min-height: 62px; gap: 7px; }
+  :root { --apt-mainbar-height: 62px; }
+  #aptSiteHeader .apt-mainbar-inner { gap: 7px; }
   #aptSiteHeader .apt-brand-logo { width: clamp(115px, 29vw, 170px); }
   #aptSiteHeader .apt-actions { gap: 2px; }
   #aptSiteHeader .apt-lang-btn { padding-inline: 3px; }
   #aptSiteHeader .apt-cta-btn { min-height: 38px; padding-inline: 10px; font-size: .67rem; }
   #aptSiteHeader .apt-lang-menu { inset-inline: auto 0; }
-  #aptSiteHeader .apt-nav { max-height: calc(100vh - 94px); max-height: calc(100dvh - 94px); }
 }
 @media (max-width: 420px) {
   #aptSiteHeader { --apt-gutter: 8px; }

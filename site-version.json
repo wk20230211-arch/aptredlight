@@ -1,10 +1,9 @@
 {
   "brand": "APTREDLIGHT",
-  "version": "93",
-  "release": "2026.12.07.93",
+  "version": "94",
+  "release": "2026.12.07.94",
   "homepage": "https://www.aptredlight.com/",
   "updated": [
-    "scroll-reveal",
-    "about-heading-gradient"
+    "remove-header-notice-bar"
   ]
 }

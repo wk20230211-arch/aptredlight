@@ -125,7 +125,7 @@
       else if (restore) searchButton.focus();
     }
     function setMobile(open, restore = false) {
-      nav.hidden = mobile.matches && !open;
+      // The CSS breakpoint controls visibility; only the open state is interactive.
       nav.classList.toggle("is-open", open);
       mobileButton.classList.toggle("is-open", open);
       mobileButton.setAttribute("aria-expanded", String(open));
