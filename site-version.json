@@ -1,13 +1,9 @@
 {
   "brand": "APTREDLIGHT",
-  "version": "91",
-  "release": "2026.12.07.91",
+  "version": "92",
+  "release": "2026.12.07.92",
   "homepage": "https://www.aptredlight.com/",
   "updated": [
-    "public-contact-details",
-    "footer-english-copy",
-    "factory-gallery",
-    "solutions-heading-hierarchy",
-    "app-privacy-heading-hierarchy"
+    "floating-email-whatsapp"
   ]
 }

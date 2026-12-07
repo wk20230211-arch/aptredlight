@@ -1,0 +1,78 @@
+/* Shared contact actions for public pages and WordPress templates. */
+#aptFloatingContact {
+  --apt-float-bottom: 60px;
+  --apt-float-right: 20px;
+  --apt-float-size: 48px;
+  --apt-float-icon: 26px;
+  position: fixed;
+  right: calc(var(--apt-float-right) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--apt-float-bottom) + env(safe-area-inset-bottom, 0px));
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  width: max-content;
+}
+#aptFloatingContact .apt-floating-btn {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--apt-float-size);
+  height: var(--apt-float-size);
+  padding: 0;
+  margin: 0;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 16%);
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+#aptFloatingContact .apt-btn-email { background: #eb2428; }
+#aptFloatingContact .apt-btn-whatsapp { background: #12b846; }
+#aptFloatingContact svg {
+  display: block;
+  width: var(--apt-float-icon);
+  height: var(--apt-float-icon);
+  fill: currentColor;
+}
+#aptFloatingContact a:focus-visible { outline: 3px solid #111; outline-offset: 3px; }
+@media (hover: hover) {
+  #aptFloatingContact a:hover { transform: translateY(-2px); opacity: .92; }
+}
+@media (max-width: 768px) {
+  #aptFloatingContact {
+    --apt-float-bottom: 40px;
+    --apt-float-right: 12px;
+    --apt-float-size: 42px;
+    --apt-float-icon: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #aptFloatingContact .apt-floating-btn { transition: none; transform: none; }
+}
+@media print { #aptFloatingContact { display: none; } }
+body:has(dialog[open], #aptMobileToggle[aria-expanded="true"], #aptSearchBtn[aria-expanded="true"]) #aptFloatingContact { display: none; }
+
+/* Keep the Product Center's separate quote link usable below the contact rail. */
+body.apb-page #aptFloatingContact {
+  --apt-float-bottom: 80px;
+}
+@media (max-width: 600px) {
+  body.apb-page #aptFloatingContact {
+    --apt-float-bottom: 70px;
+  }
+}
+
+/* About pages keep their FAQ and back-to-top controls at the opposite edge. */
+body.page-template-awp .floating-actions {
+  left: max(20px, env(safe-area-inset-left, 0px));
+  right: auto;
+}
+@media (max-width: 520px) {
+  body.page-template-awp .floating-actions {
+    left: max(12px, env(safe-area-inset-left, 0px));
+  }
+}
