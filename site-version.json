@@ -1,9 +1,9 @@
 {
   "brand": "APTREDLIGHT",
-  "version": "97",
-  "release": "2026.12.08.97",
+  "version": "98",
+  "release": "2026.12.08.98",
   "homepage": "https://www.aptredlight.com/",
   "updated": [
-    "hero-compliance-artwork"
+    "global-scroll-toggle"
   ]
 }
