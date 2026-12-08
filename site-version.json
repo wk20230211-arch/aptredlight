@@ -1,12 +1,9 @@
 {
   "brand": "APTREDLIGHT",
-  "version": "96",
-  "release": "2026.12.08.96",
+  "version": "97",
+  "release": "2026.12.08.97",
   "homepage": "https://www.aptredlight.com/",
   "updated": [
-    "compliance-bar",
-    "custom-journey-banner",
-    "contact-form",
-    "homepage-footer"
+    "hero-compliance-artwork"
   ]
 }
