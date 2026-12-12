@@ -1,11 +1,12 @@
 {
   "brand": "APTREDLIGHT",
-  "version": "103",
-  "release": "2026.12.12.103",
+  "version": "104",
+  "release": "2026.12.12.104",
   "homepage": "https://www.aptredlight.com/",
   "updated": [
     "multilingual-navigation",
     "localized-homepages",
-    "localized-quote"
+    "localized-quote",
+    "quote-email-handoff"
   ]
 }

@@ -244,8 +244,8 @@
     },
     {
       "path": "assets/apt-header-v89/quote.v102.js",
-      "size": 48650,
-      "sha256": "a419b6459482fd33bb884200d88eecb05e7a6813a0323dd76a3939b4a29b657f"
+      "size": 50856,
+      "sha256": "f193837f1a8afe561d40401bf95d3b84bbc5ec64f454a6d6521c2ca38d295fb0"
     },
     {
       "path": "assets/apt-header-v89/scroll-reveal.v93.css",
@@ -2310,8 +2310,8 @@
     },
     {
       "path": "site-version.json",
-      "size": 226,
-      "sha256": "6b271b8a9822a40e92a81f45fba92fb1293efc6e988f11a648b0e6c0d0be934a"
+      "size": 253,
+      "sha256": "4f7b5c8182530595c4944be85bdf01fba4b2ebfdb7d6388fec303e0e024a9d82"
     },
     {
       "path": "sitemap.xml",
