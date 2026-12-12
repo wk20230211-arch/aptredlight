@@ -68,16 +68,18 @@
    for(const b of byId('quickT').children)b.setAttribute('aria-pressed',String(field('units').value===b.textContent));
    const picks = name => [...options.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>el.value);
    const kit=picks('kit'), extra=picks('extra');
+   byId('manualInfo').textContent='Manual · '+(field('manual').value||'To confirm');
+   byId('standInfo').textContent=byId('appliedSet').textContent=field('stand').selectedIndex?layoutSummary():'';
    byId('kitcount').textContent=kit.length ? kit.length+' selected · '+kit.join(', ') : 'Optional · No accessories selected';
    const spectrum = seven ? 'Request 480 / 630 / 660 / 810 / 830 / 850 / 1060 nm' : custom ? field('custom').value.trim()||'Custom mix to discuss' : '630 / 660 / 810 / 850 / 940 / 1060 nm';
    const specs=[...options.querySelectorAll('[data-spec]')].filter(f=>f.value.trim()).map(f=>f.dataset.spec+': '+f.value.trim());
    if(picks('hardware').length)specs.push('Mounting: '+picks('hardware').join(', '));
    if(picks('qc').length)specs.push('QC: '+picks('qc').join(', '));
-   byId('pcRows').replaceChildren(...[['T300 PRO',field('finish').value+' · '+field('spectrum').value],['Order', (field('units').value||'TBC')+' units · '+(field('market').value||'Market open')],['Packaging',field('pack').value],['Brand',field('brand').value||'To confirm'],['Kit',kit.concat(picks('hardware')).join(', ')||'No extras'],['Test records',picks('qc').join(', ')||'To confirm'],['Price tiers',field('tiers').value||'Request a quote']].map(row=>{const tr=document.createElement('tr');for(const v of row)tr.insertCell().textContent=v;return tr}));
+   byId('pcRows').replaceChildren(...[['T300 PRO',field('finish').value+' · '+field('spectrum').value],['Order', (field('units').value||'TBC')+' units · '+(field('market').value||'Market open')],['Stand',layoutSummary()],['Control example',field('screenDemo').value||'None'],['Manual',field('manual').value||'To confirm'],['Packaging',field('pack').value],['Brand',field('brand').value||'To confirm'],['Kit',kit.concat(picks('hardware')).join(', ')||'No extras'],['Test records',picks('qc').join(', ')||'To confirm'],['Price tiers',field('tiers').value||'Request a quote']].map(row=>{const tr=document.createElement('tr');for(const v of row)tr.insertCell().textContent=v;return tr}));
    const brief = ['T300 PRO | '+field('project').value,field('finish').value+' housing | '+spectrum,
     ...specs,...(setting?['Setting: '+setting]:[]),'Brand: '+(field('brand').value.trim()||'To confirm'),field('pack').value,
-    ...(kit.length?['Quote separately: '+kit.join(', ')]:[]),
-    ...(field('stand').selectedIndex?['Stand: '+field('stand').value]:[]),
+    ...(kit.length?['Requested kit: '+kit.join(', ')]:[]),
+    ...(field('stand').selectedIndex?['Stand: '+layoutSummary()]:[]),
     ...(extra.length?['Options: '+extra.join(', ')]:[]),
     ...(field('more').value.trim()?[field('more').value.trim()]:[]),
     'Quantity: '+(field('units').value||'To confirm'), 'Destination: '+(field('market').value.trim()||'To confirm'),
@@ -131,7 +133,7 @@ for(const b of byId('quickT').children)b.onclick=()=>{field('units').value=b.tex
 byId('buySteps').hidden=byId('stepFoot').hidden=false;
 go(0,false);
 function kitOpen(){go(2,false);byId('accessories').closest('details').open=true}
-root.querySelector('a[href="#accessories"]').onclick=kitOpen;
+root.querySelectorAll('a[href="#accessories"]').forEach(a=>a.onclick=kitOpen);
 if(location.hash==='#accessories')kitOpen();
 byId('specT').querySelector('a[href="#t3request"]').onclick=()=>go(0,false);
 byId('unitsT').onclick=function(){
@@ -163,6 +165,57 @@ viewer.onkeydown=ev=>{if(ev.key==='ArrowLeft')prev.click();if(ev.key==='ArrowRig
 viewer.onclick=ev=>{if(ev.target===viewer)viewer.close()};
 
 
+function layoutSummary(){
+ const n=Number(field('perStand').value),q=Number(field('units').value);
+ return field('stand').value+(n?' · '+n+' per stand · '+(q>0&&q%n===0?q/n+' stands':'confirm stand quantity'):'')
+}
+const cards=[...byId('standCards').children],count=byId('setCount');
+let chosen=0;
+function renderSet(i){
+ chosen=i;
+ const b=cards[i],img=b.querySelector('img'),n=+b.dataset.count;
+ cards.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ byId('roomScene').src=img.src;byId('roomScene').alt=img.alt;
+ byId('roomNote').textContent=b.querySelector('em').textContent;
+ byId('setSum').textContent=count.value&&count.validity.valid?count.value+' × '+n+' = '+count.value*n+' panel'+(count.value*n===1?'':'s')+' total':'Enter 1 to 9,999 whole setups.';
+}
+cards.forEach((b,i)=>b.onclick=()=>renderSet(i));
+count.required=true;count.oninput=()=>renderSet(chosen);
+renderSet(0);
+byId('useStand').onclick=()=>{
+ if(!count.reportValidity())return;
+ field('stand').selectedIndex=chosen+1;
+ field('perStand').value=cards[chosen].dataset.count;
+ field('units').value=count.value*field('perStand').value;
+ update();go(1)
+};
+field('stand').oninput=()=>{field('perStand').value=''};
+byId('addKit').onclick=()=>{
+ [...options.querySelectorAll('[name=kit]')].slice(0,5).forEach(b=>b.checked=true);
+ if(!field('manual').value)field('manual').value='Neutral';
+ update()
+};
+const [minutes,red,nir,pulse,play,send]=['timerT','redT','nirT','pulseT','playT','sendDemo'].map(byId);
+let left=1200,tick=null,endTime;
+function refreshScreen(){
+ byId('clockT').textContent=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':');
+ const text='Red '+red.value+'% · NIR '+nir.value+'% · Pulse '+pulse.value;
+ byId('levelsT').textContent=text;
+ play.textContent=tick?'Pause':left?'Start':'Restart';
+ if(send.checked)field('screenDemo').value=minutes.value+' min · '+text
+}
+function pauseT(){clearInterval(tick);tick=null;refreshScreen()}
+play.onclick=()=>{
+ if(tick)return pauseT();
+ if(!left)left=minutes.value*60;
+ endTime=Date.now()+left*1000;
+ tick=setInterval(()=>{left=Math.max(0,Math.ceil((endTime-Date.now())/1000));if(!left)pauseT();else refreshScreen()},500);refreshScreen()
+};
+for(const el of [minutes,red,nir,pulse,send])el.oninput=()=>{
+ if(el===minutes){left=minutes.value*60;pauseT()}
+ if(!send.checked)field('screenDemo').value='';
+ refreshScreen();update()
+};
 function save(text,name){
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
@@ -177,6 +230,53 @@ try{
  }
  if(fields.length){field('finish').dispatchEvent(new Event('change'));go(3,false)}
 }catch{}
+const prevDemo=field('screenDemo').value.match(/^(\d+) min · Red (\d+)% · NIR (\d+)% · Pulse (.+)$/);
+if(prevDemo){[minutes,red,nir,pulse].forEach((v,i)=>v.value=prevDemo[i+1]);left=minutes.value*60;send.checked=true}
+refreshScreen();
+
+
+const angle=byId('angleT'),orbit=byId('orbitT'),spin=byId('autoT'),ink=byId('inkT'),art=field('artwork'),brand=field('brand');
+let rotation=null,drag=null;
+function turn(deg){
+ angle.value=deg;byId('degreesT').textContent=angle.value+'°';
+ byId('rotorT').style.transform='rotateY(-'+angle.value+'deg)';
+ for(const b of byId('anglesT').querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',String(Number(b.dataset.angle)===Number(angle.value)%360))
+}
+function halt(){clearInterval(rotation);rotation=null;spin.textContent='Spin'}
+angle.oninput=()=>{halt();turn(angle.value)};
+for(const b of byId('anglesT').querySelectorAll('[data-angle]'))b.onclick=()=>{halt();turn(b.dataset.angle)};
+spin.onclick=()=>{if(rotation)return halt();spin.textContent='Stop';rotation=setInterval(()=>turn((+angle.value+1)%360),40)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+orbit.onpointerdown=e=>{halt();orbit.setPointerCapture(e.pointerId);drag=[e.clientX,+angle.value]};
+orbit.onpointermove=e=>{if(drag)turn(((drag[1]+(drag[0]-e.clientX)*360/orbit.clientWidth)%360+360)%360)};
+orbit.onpointercancel=orbit.onpointerup=()=>{drag=null};
+byId('glowT').oninput=e=>orbit.style.setProperty('--bloom',e.target.value/100);
+byId('brandLink').onclick=()=>{go(1,false);brand.closest('details').open=true};
+function paintBrand(){
+ byId('textT').value=brand.value;
+ byId('clearT').hidden=!logoUrl;
+ ink.replaceChildren();
+ if(logoUrl){
+  const pic=new Image();pic.alt='Brand artwork';pic.draggable=false;pic.src=logoUrl;
+  pic.onerror=()=>{byId('fileNote').textContent='Choose a valid PNG or JPG.'};
+  ink.append(pic)
+ }else{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 160 60');
+  const txt=document.createElementNS(svg.namespaceURI,'text');txt.textContent=brand.value.trim()||'YOUR BRAND';
+  txt.setAttribute('x','80');txt.setAttribute('y','39');txt.setAttribute('text-anchor','middle');txt.setAttribute('style','font:bold 26px Arial;fill:#242424');
+  svg.append(txt);ink.append(svg);
+  if(txt.getComputedTextLength()>154){txt.setAttribute('textLength','154');txt.setAttribute('lengthAdjust','spacingAndGlyphs')}
+ }
+}
+byId('textT').oninput=e=>{halt();turn(90);brand.value=e.target.value;update();paintBrand()};
+brand.addEventListener('input',paintBrand);
+byId('uploadT').onclick=()=>art.click();
+art.addEventListener('change',()=>{halt();turn(90);paintBrand();byId('fileNote').textContent=logoUrl?'Preview only. Send artwork separately for production.':'Select a PNG or JPG up to 3 MB.'});
+byId('clearT').onclick=()=>{art.value='';art.dispatchEvent(new Event('change',{bubbles:true}))};
+paintBrand();turn(55);
+
+
 window.t300Claim=async(success,id,request)=>{
  const secret=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');
  const box=document.createElement('div'),code=id+'.'+secret,fields=window.pcFields||[];

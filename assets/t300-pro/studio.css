@@ -211,3 +211,41 @@ body:has(#t3) nav:not(#aptMainNav){position:static!important;inset:auto!importan
 }
 @media(max-width:480px){#t3 .scenes article{display:block}#t3 #viewerT>div{font-size:12px}}
 @media(max-width:370px){#t3 .pair:has(select[name=finish]){grid-template-columns:1fr}}
+#t3 .arSplit{display:grid;grid-template-columns:1.1fr 1fr;gap:4%;align-items:center;margin-top:24px}
+#t3 .arSplit>div{min-width:0}
+#t3 #roomScene,#t3 .demoStage{width:100%;aspect-ratio:1;border-radius:22px;object-fit:cover}
+#t3 #standCards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#t3 #standCards button{padding:6px;text-align:left;background:white;border:1px solid #d8d5d3;border-radius:14px;white-space:normal;color:#211e20;line-height:1.3}
+#t3 #standCards [aria-pressed=true]{box-shadow:inset 0 0 0 2px #99223c;border-color:#99223c;background:#fff6f6}
+#t3 #standCards img{width:100%;height:clamp(88px,9vw,132px);object-fit:contain;border-radius:9px;background:#f6f4f2}
+#t3 #standCards span,#t3 #standCards small,#t3 #setSum{display:block;padding:7px 3px 2px;font-size:15px}
+#t3 #standCards small{padding:4px 0;font-weight:400;font-size:13px}
+#t3 #setSum{margin:6px 0 14px}
+#t3 #useStand,#t3 #addKit,#t3 #playT{background:#221e21;color:white;border:0;padding:14px 18px;border-radius:28px;width:100%;font-weight:650;white-space:normal}
+#t3 .demoStage{display:flex;align-items:center;justify-content:center;background:linear-gradient(125deg,#faf9f8,#f2d4d7);overflow:hidden}
+#t3 .demoStage img{width:44%;mix-blend-mode:multiply}
+#t3 #displayT{width:50%;max-width:285px;background:#191716;color:white;display:grid;text-align:center;border:5px solid #eeeae7;border-radius:22px;box-shadow:0 14px 30px #36191530;gap:16px;padding:6% 3%;font-size:14px}
+#t3 #clockT{font-size:clamp(30px,5vw,66px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+#t3 #playT{color:#221e21;background:linear-gradient(115deg,#ff823b,#ffc54a)}
+#t3 .arSplit input[type=range]{width:100%;accent-color:#a11c34;padding:0}
+#t3 .arSplit .demoCheck{display:flex;align-items:center;gap:10px;margin:16px 0}
+#t3 .demoCheck input{width:20px;flex:none}
+#t3 #accessories{scroll-margin-top:120px}
+@media(max-width:760px){#t3 .arSplit{grid-template-columns:100%;gap:16px}#t3 #standCards img{height:85px}#t3 #displayT{font-size:12px;gap:10px}#t3 .demoStage{position:sticky;top:80px;z-index:1;aspect-ratio:1.5}}
+#t3 #orbitT{height:11em;font-size:clamp(34px,4.1vw,64px);background:radial-gradient(ellipse at 50% 40%,#fff9f6,#f2eae6);border-radius:24px;display:grid;place-items:center;touch-action:pan-y;user-select:none;cursor:grab;overflow:hidden;position:relative}
+#orbitT:before{content:"";position:absolute;width:3.4em;bottom:.68em;height:.3em;background:#5943374a;filter:blur(.15em);border-radius:50%}
+#t3 #rotorT{width:3em;height:9.12em;position:relative;transform-style:preserve-3d;transform:rotateY(-55deg)}
+#rotorT>div{position:absolute;inset:0;background-repeat:no-repeat;backface-visibility:hidden;box-shadow:inset 0 0 .05em #0003;overflow:hidden}
+#rotorT .frontT{background:url(t300-pro-white-front.webp) -3.63em -.60em / 10.39em 10.39em;transform:translateZ(.35em)}
+#rotorT .frontT:after{content:"";position:absolute;inset:0;background:inherit;mix-blend-mode:multiply;filter:blur(.044em) saturate(190%);opacity:var(--bloom,.3)}
+#rotorT .rearT{background:url(03-t300-pro-dimensions.webp) -12.95em -6.12em / 18.6em 18.46em;transform:rotateY(180deg) translateZ(.35em)}
+#rotorT .rightT,#rotorT .leftT{width:.7em;left:1.15em;background:url(03-t300-pro-dimensions.webp) -8.61em -6.12em / 18.66em 18.46em;transform:rotateY(90deg) translateZ(1.5em)}
+#rotorT .leftT{background:url(t300-pro-white-angle.webp) -6.30em -.39em / 16em 10em;transform:rotateY(-90deg) translateZ(1.5em)}
+#t3 #inkT{position:absolute;top:50%;left:50%;width:1.12em;height:.48em;transform:translate(-50%,-50%) rotate(90deg);display:grid;place-items:center}
+#t3 #inkT img{width:100%;height:100%;object-fit:contain;max-height:.48em;mix-blend-mode:multiply}
+#t3 #inkT svg{width:1.12em;height:.44em}
+#t3 #anglesT{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 16px}
+#t3 #anglesT button,#t3 #uploadT,#t3 #clearT{background:white;border:1px solid #c5bdba;color:#271d1d;padding:10px 13px;min-height:44px;border-radius:24px;font-size:14px;width:auto}
+#t3 #uploadT{margin-top:10px;background:#241e21;color:white}
+#t3 #anglesT button[aria-pressed=true]{background:#f2d4d7;border-color:#98273c}
+@media(max-width:760px){#t3 #orbitT{font-size:32px}#t3 #anglesT button{padding:8px 10px}}
