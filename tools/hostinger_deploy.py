@@ -285,6 +285,32 @@ def unpack_archive(archive_path, staging, manifest):
             os.chmod(output,0o600)
 
 
+def check_prior_deployments(root, base):
+    """Block before upload if any earlier transaction might still own live files."""
+    lock = base / 'lock'
+    require(not lock.is_symlink() and not lock.exists(),
+            'An earlier deployment lock is present. Inspect its transaction before publishing.')
+    for txn in base.glob('txn-*'):
+        require(not txn.is_symlink() and txn.is_dir() and txn.stat().st_uid == os.geteuid(),
+                'Cannot confirm ownership of an earlier deployment directory.')
+        record = txn / 'transaction.json'
+        require(not record.is_symlink(), 'Unsafe prior deployment record.')
+        if not record.exists():
+            # Only remote_apply modifies live bytes, and it requires this record.
+            # A backup without its record must be reviewed rather than discarded.
+            backup = txn / 'backup'
+            require(not backup.is_symlink() and not backup.exists(),
+                    'A previous backup has no transaction record. Check the unpublished backup first.')
+            continue
+        require(record.is_file() and record.stat().st_uid == os.geteuid(),
+                'Unsafe prior deployment metadata.')
+        meta = load_json(record)
+        require(isinstance(meta,dict) and meta.get('schema') == 1 and
+                meta.get('web_root') == str(root) and txn.name == 'txn-' + str(meta.get('id')) and
+                meta.get('status') in ('finalized','rolled_back'),
+                'An earlier deployment has not finished or rolled back. Review its backup first.')
+
+
 def remote_prepare(web_root, transaction_id, manifest, archive_path, allow_downgrade=False, strict_target=True):
     root, base, txn = target_paths(web_root,transaction_id,strict_target)
     require(not (txn / 'transaction.json').exists(), 'Transaction IDs cannot be reused.')
@@ -523,6 +549,7 @@ def remote_entry(args):
     pointer = validate_pointer(json.loads(base64.b64decode(args.pointer_b64)))
     root, base, txn = target_paths(args.web_root,args.transaction_id)
     if args.operation == 'bootstrap':
+        check_prior_deployments(root, base)
         require(not (txn / 'archive.tar').exists() and not (txn / 'transaction.json').exists(), 'Transaction ID has already been used.')
         return {'status':'staging_ready','archive_path':str(txn / 'archive.tar'),'http_verified':False}
     if args.operation == 'prepare':
@@ -548,6 +575,7 @@ def deploy(args, manifest):
     transaction_id = uuid.uuid4().hex
     pointer = manifest['release']
     state = {'status':'failed','sites_version':pointer['sites_version'],'source_commit':pointer['source_commit'],'time':now(),'backup_id':transaction_id,'http_verified':False,'rollback_status':'not_required'}
+    phase = 'preflight'
     prepared = False
     prepare_attempted = False
     finalized = False
@@ -555,6 +583,7 @@ def deploy(args, manifest):
         bootstrap = run_remote(args,'bootstrap',transaction_id,pointer)
         expected = str(Path(args.web_root).parent / '.aptredlight-deploy' / ('txn-'+transaction_id) / 'archive.tar')
         require(bootstrap.get('archive_path') == expected, 'Unexpected remote staging destination.')
+        phase = 'upload'
         with tempfile.TemporaryDirectory(prefix='aptredlight-deploy-') as directory:
             archive = Path(directory) / 'release.tar'
             create_archive(args.release,manifest,archive)
@@ -562,11 +591,15 @@ def deploy(args, manifest):
             with archive.open('rb') as handle:
                 uploaded = subprocess.run(ssh_args(args,command),stdin=handle,capture_output=True,timeout=300)
             require(uploaded.returncode == 0, 'Private staging upload was not confirmed.')
+        phase = 'prepare'
         prepare_attempted = True
         state.update(run_remote(args,'prepare',transaction_id,pointer))
         prepared = True
+        phase = 'apply'
         state.update(run_remote(args,'apply',transaction_id,pointer))
+        phase = 'verify_http'
         verified = verify_http(args.release,manifest,transaction_id)
+        phase = 'finalize'
         state.update(run_remote(args,'finalize',transaction_id,pointer))
         finalized = True
         state.update(status='rollback_release_deployed' if args.command == 'rollback' else 'deployed',http_verified=True,http_normal_source_verified=True,http_verified_paths=verified,time=now())
@@ -574,14 +607,18 @@ def deploy(args, manifest):
     except Exception as error:
         extra = error.receipt if isinstance(error,DeployError) else {}
         state.update(extra)
+        state['failed_phase'] = phase
+        state['failure_reason'] = extra.get('error') or (str(error) if isinstance(error,DeployError) else type(error).__name__)
         if (prepared or prepare_attempted) and not finalized and state.get('rollback_status') != 'rolled_back':
             try:
                 restored = run_remote(args,'restore',transaction_id,pointer)
                 state.update(restored)
-            except Exception:
+            except Exception as rollback_error:
                 state['rollback_status'] = 'unconfirmed'
+                if isinstance(rollback_error,DeployError):
+                    state['restore_reason'] = rollback_error.receipt.get('error',str(rollback_error))
         state.update(status='failed',http_verified=False,time=now())
-        raise DeployError('Deployment did not pass canonical HTTP verification; inspect the rollback receipt before retrying.',state) from None
+        raise DeployError('Deployment stopped during ' + phase + '. Review the deployment receipt before retrying.',state) from None
 
 
 def parser():
@@ -626,6 +663,11 @@ def main():
     except Exception as error:
         result = error.receipt if isinstance(error,DeployError) and error.receipt else {'status':'failed','time':now(),'http_verified':False,'rollback_status':'not_required'}
         result = {**result,'status':'failed','error':str(error) if isinstance(error,DeployError) else 'Deployment step failed; no success is claimed.'}
+        if args.command == '_remote' and not isinstance(error,DeployError):
+            # Never emit file names, system paths, command lines or raw traceback text.
+            result['error'] = 'Deployment step failed: ' + type(error).__name__
+            if isinstance(error,OSError) and isinstance(error.errno,int):
+                result['error'] += ' (errno ' + str(error.errno) + ')'
         if getattr(args,'receipt',None):
             write_json(Path(args.receipt),result)
         print(json.dumps(result,separators=(',',':')))
