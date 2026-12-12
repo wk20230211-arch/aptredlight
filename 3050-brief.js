@@ -41,7 +41,11 @@
           fallback.querySelector('textarea').focus();
           return;
         }
-        location.assign('/?product=3050-ultra&brief=' + draft.intent + '#contact');
+        const destination = new URL('/', location.origin);
+        destination.searchParams.set('product', '3050-ultra');
+        destination.searchParams.set('brief', draft.intent);
+        destination.hash = 'rfq-contact';
+        location.assign(destination.pathname + destination.search + destination.hash);
       } else {
         location.assign('https://wa.me/8618823435519?text=' + encodeURIComponent(message(draft)));
       }
@@ -50,7 +54,10 @@
     return;
   }
   const enquiry = document.getElementById('inquiry');
-  if (!enquiry || query.get('product') !== '3050-ultra' || !intents.has(query.get('brief'))) return;
+  if (!enquiry || query.get('product') !== '3050-ultra') return;
+  const product = [...enquiry.elements.product.options].find(item => item.textContent.startsWith('3050 ULTRA'));
+  if (product) { enquiry.elements.product.value = product.value; enquiry.dataset.productFamily = 'full-body'; }
+  if (!intents.has(query.get('brief'))) return;
   try {
     const draft = JSON.parse(sessionStorage.getItem(storageKey));
     if (!draft || draft.intent !== query.get('brief') || !draft.market || !/^\d{1,8}$/.test(draft.units)) return;
@@ -61,8 +68,6 @@
     quantity.value = units;
     enquiry.elements.country.value = draft.market;
     enquiry.elements.message.value = message(draft);
-    const product = [...enquiry.elements.product.options].find(item => item.textContent.startsWith('3050 ULTRA'));
-    if (product) enquiry.elements.product.value = product.value;
     sessionStorage.removeItem(storageKey);
   } catch { /* The normal enquiry remains available if a draft has expired. */ }
 })();

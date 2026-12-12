@@ -1,0 +1,81 @@
+#h07.apt-industry {
+  --industry-gap: 21px;
+  --industry-wrap: min(1100px, calc(100% - 116px));
+  --industry-dark: #1d1d1f;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  color: #202020;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+#h07 .apt-industry-anchor { position: absolute; inset: 0 auto auto 0; }
+#h07 .apt-industry-header { padding: clamp(32px, 4vw, 72px) 0 clamp(38px, 4vw, 74px); background: var(--industry-dark); color: #fff; }
+#h07 .apt-industry-intro {
+  display: grid; align-items: end; grid-template-columns: 1fr 1fr; gap: var(--industry-gap);
+  width: var(--industry-wrap); margin: 0 auto;
+}
+#h07 .apt-industry-intro h2 { max-width: 21ch; margin: 0; font: 700 clamp(27px, 2.25vw, 38px)/1.15 Arial, Helvetica, sans-serif; letter-spacing: -.025em; }
+#h07 .apt-industry-intro h2::before { content: ''; display: block; width: clamp(75px, 8vw, 160px); height: 5px; margin-bottom: 15px; background: #e11d38; }
+#h07 .apt-industry-intro p { max-width: 61ch; margin: 0; color: #f0f0f1; font-size: clamp(15px, 1vw, 17px); line-height: 1.5; }
+#h07 .apt-industry-band { position: relative; isolation: isolate; padding-bottom: clamp(22px, 2.5vw, 44px); }
+#h07 .apt-industry-band::before { content: ''; position: absolute; inset: 0 0 auto; height: 54%; z-index: -1; background: var(--industry-dark); }
+#h07 .apt-industry-inner { position: relative; width: var(--industry-wrap); margin: 0 auto; container-type: inline-size; }
+#h07 .apt-industry-list {
+  display: flex; gap: var(--industry-gap); overflow-x: auto; overscroll-behavior-x: contain;
+  overflow-anchor: none; scroll-snap-type: x mandatory;
+  padding: 0; margin: 0; list-style: none; direction: ltr;
+}
+#h07 .apt-industry-list[data-ready] { scrollbar-width: none; }
+#h07 .apt-industry-list[data-ready]::-webkit-scrollbar { display: none; }
+#h07 .apt-industry-list[data-shift] { scroll-snap-type: none; }
+#h07 .apt-industry-card { flex: 0 0 calc((100% - 2 * var(--industry-gap)) / 3); min-width: 0; scroll-snap-align: start; }
+#h07 .apt-industry-card a { display: block; color: inherit; text-decoration: none; }
+#h07 .apt-industry-list:focus-visible,
+#h07 .apt-industry-card a:focus-visible { outline: 3px solid #ae1c38; outline-offset: -3px; }
+#h07 .apt-industry-image { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 7px; background: #30282b; }
+#h07 .apt-industry-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; transition: transform 220ms ease-out; }
+#h07 .apt-industry-copy { padding: 13px 9px 8px; }
+#h07 .apt-industry-copy h3 { margin: 0 0 5px; color: #202020; font: 700 clamp(17px, 1.18vw, 21px)/1.25 Arial, Helvetica, sans-serif; }
+#h07 .apt-industry-copy p { margin: 0; color: #444; font-size: clamp(15px, 1vw, 17px); line-height: 1.45; }
+#h07 .apt-industry-button {
+  position: absolute; z-index: 1; display: grid; place-items: center; box-sizing: border-box;
+  margin: 0; padding: 0; border-radius: 50%; border: 1px solid #d7d7d7; color: #1d1d1f; background: #fff;
+  appearance: none; cursor: pointer;
+}
+#h07 .apt-industry-button[hidden] { display: none; }
+#h07 .apt-industry-button:focus-visible { outline: 3px solid #e11d38; outline-offset: 2px; }
+#h07 .apt-industry-prev, #h07 .apt-industry-next {
+  top: 32%; top: calc((100cqw - 42px) / 8); width: 40px; height: 40px; transform: translateY(-50%);
+  box-shadow: 0 2px 8px #0002;
+}
+#h07 .apt-industry-prev { left: -49px; }
+#h07 .apt-industry-next { right: -49px; }
+#h07 .apt-industry-prev::after, #h07 .apt-industry-next::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; }
+#h07 .apt-industry-prev::after { transform: translateX(2px) rotate(135deg); }
+#h07 .apt-industry-next::after { transform: translateX(-2px) rotate(-45deg); }
+#h07 .apt-industry-toggle { right: 0; top: -34px; width: 28px; height: 28px; border-color: #aaa; color: #fff; background: transparent; }
+#h07 .apt-industry-toggle::after { content: ''; box-sizing: content-box; width: 3px; height: 10px; border: solid currentColor; border-width: 0 2px; }
+#h07 .apt-industry-toggle[data-paused]::after { width: 0; height: 0; margin-left: 2px; border: 5px solid transparent; border-left: 8px solid currentColor; border-right: 0; }
+@media (hover: hover) {
+  #h07 .apt-industry-card a:hover img { transform: scale(1.03); }
+  #h07 .apt-industry-card a:hover h3 { text-decoration: underline; text-underline-offset: .15em; }
+}
+@media (max-width: 1023px) {
+  #h07 .apt-industry-card { flex-basis: calc((100% - var(--industry-gap)) / 2); }
+  #h07 .apt-industry-prev, #h07 .apt-industry-next { top: calc((100cqw - 21px) * .1875); }
+}
+@media (max-width: 767px) {
+  #h07.apt-industry { --industry-wrap: calc(100% - 32px); }
+  #h07 .apt-industry-intro { grid-template-columns: 1fr; gap: 15px; }
+  #h07 .apt-industry-header { padding: 30px 0 41px; }
+  #h07 .apt-industry-card { flex-basis: 100%; }
+  #h07 .apt-industry-prev, #h07 .apt-industry-next { top: 37.5cqw; width: 36px; height: 36px; }
+  #h07 .apt-industry-prev { left: 7px; }
+  #h07 .apt-industry-next { right: 7px; }
+  #h07 .apt-industry-copy { padding-inline: 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #h07 .apt-industry-image img { transition: none; }
+  #h07 .apt-industry-card a:hover img { transform: none; }
+}

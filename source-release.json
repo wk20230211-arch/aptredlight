@@ -2,8 +2,8 @@
   "schema": 1,
   "project_id": "appgprj_6addb8c872b081918d711d7bc0c5cbf4",
   "source_origin": "https://aptredlight-wellness.wk20230211.chatgpt.site",
-  "source_commit": "791e7790a7220a712bafe10bfc72a7fc153a38f6",
-  "sites_version": 73,
-  "manifest_sha256": "ab8dac1c1c36615b57e3e6b39c0fd28fb966a7115c8d7cd626deec1efb1b2c7a",
+  "source_commit": "0aed1bef76972b400bce97e817a7c93bdf2c3aab",
+  "sites_version": 99,
+  "manifest_sha256": "546d5d6e416ea9ec2f1d1fe4fcec2d00acfbc237fde4ff887ea58f20e8780444",
   "canonical_origin": "https://www.aptredlight.com"
 }

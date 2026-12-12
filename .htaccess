@@ -2,6 +2,8 @@ Options -Indexes
 DirectoryIndex index.html
 RewriteEngine On
 # BEGIN APTREDLIGHT CANONICAL INDEX URLS
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteRule ^(?:(?:de|es|fr|zh-CN)(?:/index\.html|/)?|home(?:\.html|/)?)$ https://www.aptredlight.com/ [R=301,L,NE,NC]
 RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html(?:[?\s]) [NC]
 RewriteRule ^((?:de|es|fr|guides|solutions|zh\-CN)/)?index\.html$ https://www.aptredlight.com/$1 [R=301,L,NE]
 # END APTREDLIGHT CANONICAL INDEX URLS
