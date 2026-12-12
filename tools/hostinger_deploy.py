@@ -285,11 +285,53 @@ def unpack_archive(archive_path, staging, manifest):
             os.chmod(output,0o600)
 
 
+def pending_deployment_summary(root, base):
+    """Read only the lock owner's deployment records. Return bounded status, never file contents."""
+    summary = {'lock_present': True}
+    try:
+        owner = lock_read(base)
+        prior_id = owner.get('transaction_id')
+        require(isinstance(prior_id,str) and re.fullmatch('[a-f0-9]{32}',prior_id), 'Invalid deployment ID.')
+        summary['backup_id'] = prior_id
+        when = owner.get('at')
+        if isinstance(when,str) and re.fullmatch(r'[0-9TZ:+.-]{10,32}',when):
+            summary['locked_at'] = when
+        txn = base / ('txn-' + prior_id)
+        require(not txn.is_symlink() and txn.is_dir() and txn.stat().st_uid == os.geteuid(), 'Invalid transaction.')
+        summary['backup_present'] = not (txn / 'backup').is_symlink() and (txn / 'backup').is_dir()
+        summary['record_present'] = not (txn / 'transaction.json').is_symlink() and (txn / 'transaction.json').is_file()
+        if not summary['record_present']:
+            return summary
+        meta = read_transaction(root,base,txn,prior_id)
+        status = meta.get('status')
+        summary.update(sites_version=meta['release']['sites_version'],old_version=meta['old_release']['sites_version'],
+                       phase=status if status in ('prepared','applying','applied','finalized','rolled_back','rollback_failed') else 'unknown',
+                       touched=len(meta['touched']),files=len(meta['existing'])+len(meta['missing']))
+        summary['backup_verified'] = all(digest(regular_under(txn / 'backup',name)) == sha
+                                         for name,sha in meta['backup_hashes'].items())
+        manifest = load_json(txn / 'manifest.json')
+        same_old, same_new, changed = 0,0,0
+        for name,row in file_rows(manifest['files']).items():
+            target = regular_under(root,name,required=False)
+            observed = digest(target) if target.exists() else None
+            old_match = observed == meta['backup_hashes'].get(name)
+            new_match = observed == row['sha256']
+            same_old += int(old_match)
+            same_new += int(new_match)
+            changed += int(not old_match and not new_match)
+        summary.update(match_backup=same_old,match_release=same_new,other_changes=changed)
+        summary['live_version'] = validate_pointer(load_json(regular_under(root,'source-release.json')))['sites_version']
+    except (DeployError,OSError,ValueError,KeyError,TypeError,AttributeError):
+        summary['inspection_incomplete'] = True
+    return summary
+
+
 def check_prior_deployments(root, base):
     """Block before upload if any earlier transaction might still own live files."""
     lock = base / 'lock'
-    require(not lock.is_symlink() and not lock.exists(),
-            'An earlier deployment lock is present. Inspect its transaction before publishing.')
+    if lock.is_symlink() or lock.exists():
+        raise DeployError('An earlier deployment lock is present. Inspect its transaction before publishing.',
+                          {'prior_deployment':pending_deployment_summary(root, base)})
     for txn in base.glob('txn-*'):
         require(not txn.is_symlink() and txn.is_dir() and txn.stat().st_uid == os.geteuid(),
                 'Cannot confirm ownership of an earlier deployment directory.')
