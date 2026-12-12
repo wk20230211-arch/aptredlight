@@ -4,10 +4,7 @@
   const origin = "https://www.aptredlight.com";
   const logo = "/assets/apt-home-h1-h6/media/aptredlight-logo.png";
   const quote = "/#rfq-contact";
-  const languages = [
-    ["en", "English", "/"], ["zh-CN", "简体中文", "/zh-CN/"], ["de", "Deutsch", "/de/"],
-    ["fr", "Français", "/fr/"], ["es", "Español", "/es/"]
-  ];
+  const languages = [["en", "English", "/"], ["zh-CN", "简体中文", "/zh-CN/"], ["de", "Deutsch", "/de/"], ["fr", "Français", "/fr/"], ["es", "Español", "/es/"], ["pt", "Português", "/pt/"], ["it", "Italiano", "/it/"], ["ru", "Русский", "/ru/"], ["ko", "한국어", "/ko/"], ["ar", "العربية", "/ar/"], ["ja", "日本語", "/ja/"], ["sv", "Svenska", "/sv/"], ["pl", "Polski", "/pl/"], ["hu", "Magyar", "/hu/"], ["cs", "Čeština", "/cs/"], ["da", "Dansk", "/da/"], ["zh-TW", "繁體中文", "/zh-TW/"], ["nl", "Nederlands", "/nl/"], ["fi", "Suomi", "/fi/"], ["ga", "Gaeilge", "/ga/"]];
   const menus = [
     ["Products", [
       ["Product categories", "/#product-categories"], ["Product library", "/product-library.html"],
@@ -215,21 +212,57 @@
       event.preventDefault();
     });
 
-    const home = document.querySelector(".aptref-home") !== null;
-    const activeLanguage = document.documentElement.lang.toLowerCase().split("-")[0] || "en";
-    // Same-model translations take priority. For untranslated pages use the owner's official HOME routes.
-    for (const [code, name] of languages) {
-      const choice = header.querySelector('[data-apt-language="' + code + '"]');
-      const alternate = document.head.querySelector('link[rel~="alternate"][hreflang="' + code + '" i]');
-      if (alternate) {
-        const url = new URL(alternate.href, location.href);
-        if (url.origin === origin) choice.setAttribute("href", url.pathname + location.search + location.hash);
+    const home = !!document.querySelector(".aptref-home, .apt-international");
+    const languageButton = header.querySelector('#aptLangBtn');
+    const languageMenu = header.querySelector('#aptLangMenu');
+    const pageLocale = document.documentElement.lang.toLowerCase();
+    const activeLanguage = languages.find(([tag]) => tag.toLowerCase()===pageLocale)?.[0]
+      || languages.find(([tag]) => tag===pageLocale.split('-')[0])?.[0] || 'en';
+    const routes = new Map();
+    for (const [code,name,base] of languages) {
+      // WordPress can still render an older header. Upgrade it without duplicating entries.
+      let choice=languageMenu.querySelector('[data-apt-language="'+code+'"]');
+      if(!choice){
+        choice=document.createElement('a');choice.lang=code;choice.dataset.aptLanguage=code;
+        choice.textContent=name;languageMenu.append(choice);
       }
-      if (code.toLowerCase().split("-")[0] === activeLanguage) {
-        choice.setAttribute("aria-current", "true");
-        header.querySelector("[data-apt-lang-label]").textContent = name;
+      choice.hreflang=code;
+      choice.dir='auto';
+      choice.removeAttribute('aria-current');
+      const alternate=document.head.querySelector('link[rel~="alternate"][hreflang="'+code+'" i]');
+      let route=base;
+      const prior=choice.getAttribute('href')||'';
+      if(/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?products\/[a-z0-9-]+\.html$/.test(prior))route=prior;
+      if(alternate){
+        const u=new URL(alternate.href,location.href);
+        if([origin,location.origin].includes(u.origin)&&!u.pathname.startsWith('//'))route=u.pathname;
+      }
+      routes.set(choice,route);
+      if(code===activeLanguage){
+        choice.setAttribute('aria-current','true');
+        header.querySelector('[data-apt-lang-label]').textContent=name;
+        languageButton.dataset.short=code==='zh-CN'?'简':code==='zh-TW'?'繁':code.toUpperCase();
+        languageButton.setAttribute('aria-label',languageButton.getAttribute('aria-label')+' · '+name);
       }
     }
+    const refreshChoices=()=>{
+      for(const [choice,route] of routes){
+        const fragment=location.hash;
+        const related=route.includes('/products/') || home;
+        const product=location.pathname.match(/\/products\/(3050-ultra|t300|a13|smart-voice-mask)\.html$/)?.[1];
+        const hash=product && !related ? '#'+product : related || ['#get-quote','#rfq-contact','#product-categories','#h03'].includes(fragment)?fragment:'';
+        choice.setAttribute('href',route+location.search+hash);
+      }
+    };
+    refreshChoices();
+    window.addEventListener('hashchange',refreshChoices);
+    window.addEventListener('popstate',refreshChoices);
+    languageMenu.addEventListener('click',event=>{
+      const tag=event.target.closest('[data-apt-language]')?.dataset.aptLanguage;
+      if(!tag || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+      try{localStorage.setItem('apt_quote_locale_v1',tag);}catch{}
+    });
+    window.openAptLangMenu=()=>{show(languageButton);languageMenu.querySelector('[aria-current]')?.focus({preventScroll:true});};
     if (home || location.pathname === "/") {
       const homeLink = header.querySelector("[data-apt-home]");
       homeLink.classList.add("is-active");
@@ -270,6 +303,6 @@
   if (typeof document==='undefined' || !document.currentScript?.src || window.aptQuoteInstalled || document.querySelector('script[data-apt-quote-loader]')) return;
   const script=document.createElement('script');
   script.dataset.aptQuoteLoader='1';
-  script.src=new URL('quote.v101.js',document.currentScript.src).href;
+  script.src=new URL('quote.v102.js',document.currentScript.src).href;
   document.head.appendChild(script);
 })();

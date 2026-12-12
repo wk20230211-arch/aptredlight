@@ -343,3 +343,63 @@ html.apt-global-header-ready body.acu-page .acu-subnav {
 @media (prefers-reduced-motion: reduce) {
   #aptSiteHeader *, #aptSiteHeader ::before, #aptSiteHeader ::after { transition-duration: 0s !important; }
 }
+
+/* Shared language menu. Use the native names even on compact screens. */
+#aptSiteHeader .apt-lang-flag {display:inline-grid;place-items:center}
+#aptSiteHeader .apt-lang-flag svg {width:18px;height:18px}
+#aptSiteHeader #aptLangMenu {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;
+  width:354px;max-width:calc(100vw - 24px);padding:10px;
+  max-height:min(534px,calc(100dvh - var(--apt-masthead-height) - 16px));
+  border-radius:14px;direction:ltr;inset-inline-end:0;
+}
+#aptSiteHeader[dir=rtl] #aptLangMenu{left:0;right:auto}
+#aptSiteHeader #aptLangMenu a {
+  display:flex;align-items:center;gap:7px;padding:8px 9px;min-height:44px;
+  font-size:.94rem;letter-spacing:normal;border-radius:7px;line-height:1.25;
+  overflow-wrap:anywhere;text-decoration:none;direction:ltr
+}
+#aptSiteHeader #aptLangMenu a[aria-current=true] {color:#85142f;background:#fbecee;font-weight:650}
+#aptSiteHeader #aptLangMenu a[aria-current=true]::after {content:"✓";margin-left:auto}
+#aptSiteHeader:not([lang=en]) .apt-cta-btn {letter-spacing:0;white-space:normal;text-align:center;font-size:.89rem}
+#aptSiteHeader:not([lang=en]) .apt-nav-link {font-size:.94rem;letter-spacing:0}
+@media(min-width:1181px) and (max-width:1400px){
+ #aptSiteHeader .apt-nav-list{gap:10px}
+ #aptSiteHeader .apt-mainbar-inner{gap:10px;padding-inline:18px}
+ #aptSiteHeader .apt-brand-logo{width:158px}
+ #aptSiteHeader .apt-actions{gap:3px}
+}
+@media(max-width:820px){
+ #aptSiteHeader .apt-lang-switch{position:static}
+ #aptSiteHeader #aptLangMenu,#aptSiteHeader[dir=rtl] #aptLangMenu{inset:100% 12px auto auto}
+ #aptSiteHeader[dir=rtl] #aptLangMenu{left:12px;right:auto}
+ #aptSiteHeader:not([lang=en]) .apt-cta-btn{font-size:.81rem;max-width:140px;line-height:1.2;padding:6px 10px}
+}
+@media(max-width:590px){
+ #aptSiteHeader [data-apt-lang-label],#aptSiteHeader #aptLangBtn .apt-caret{display:none}
+ #aptSiteHeader #aptLangBtn[data-short]::after{content:attr(data-short);font-size:.8rem;font-weight:650}
+ #aptSiteHeader #aptLangBtn{min-width:50px;gap:4px}
+ #aptSiteHeader .apt-brand-logo{width:clamp(90px,26vw,140px)}
+ #aptSiteHeader .apt-cta-btn{white-space:normal;text-align:center;max-width:110px}
+ #aptSiteHeader .apt-actions{min-width:0;flex-shrink:1}
+ #aptSiteHeader :is(.apt-mobile-toggle,.apt-icon-btn){flex-shrink:0}
+ #aptSiteHeader .apt-cta-btn{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:390px){
+ #aptSiteHeader #aptLangMenu{padding:7px;gap:2px}
+ #aptSiteHeader #aptLangMenu a{font-size:.89rem;padding:7px}
+ #aptSiteHeader .apt-brand-logo{width:25vw}
+ #aptSiteHeader .apt-mainbar-inner{gap:4px}
+ #aptSiteHeader .apt-cta-btn{padding-inline:5px}
+ #aptSiteHeader:not([lang=en]) .apt-cta-btn{font-size:.76rem;padding-inline:5px}
+}
+
+@media(max-width:360px){
+ #aptSiteHeader #aptLangBtn .apt-lang-flag{display:none}
+ #aptSiteHeader #aptLangBtn{min-width:32px}
+}
+#aptSiteHeader #aptLangMenu[hidden]{display:none!important}
+#aptSiteHeader:not([lang=en]) .apt-nav-list{gap:clamp(18px,2vw,34px)}
+@media(max-width:820px){
+ #aptSiteHeader #aptLangMenu{max-width:calc(100% - 24px)}
+}
