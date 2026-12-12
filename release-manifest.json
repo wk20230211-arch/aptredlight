@@ -229,8 +229,8 @@
     },
     {
       "path": "assets/apt-header-v89/header.js",
-      "size": 18162,
-      "sha256": "75143818ca55a623e66f873a44113cd99f413d288000f018cc95eaac8c4cb0ae"
+      "size": 18170,
+      "sha256": "436d660f75f3db9795f2af1e0d4f22b2246af654cd0c0198459e1bd08b229d3b"
     },
     {
       "path": "assets/apt-header-v89/international.v102.css",
@@ -244,8 +244,8 @@
     },
     {
       "path": "assets/apt-header-v89/quote.v102.js",
-      "size": 50856,
-      "sha256": "f193837f1a8afe561d40401bf95d3b84bbc5ec64f454a6d6521c2ca38d295fb0"
+      "size": 51477,
+      "sha256": "4a642672a2d038abb442bc6a50a1ca94b978805d1ebeabd2221793a4298a7495"
     },
     {
       "path": "assets/apt-header-v89/scroll-reveal.v93.css",
@@ -2310,8 +2310,8 @@
     },
     {
       "path": "site-version.json",
-      "size": 253,
-      "sha256": "4f7b5c8182530595c4944be85bdf01fba4b2ebfdb7d6388fec303e0e024a9d82"
+      "size": 193,
+      "sha256": "af1cf0e3e1baf654114ac7ceaffd2951f01de8a82c14aa6a4cac53be72c1aa22"
     },
     {
       "path": "sitemap.xml",

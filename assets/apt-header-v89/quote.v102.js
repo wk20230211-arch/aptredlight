@@ -167,7 +167,7 @@
   </div>`;
   // A fresh CRM receipt grants this page one notification attempt. Only send
   // enquiry fields to FormSubmit, not cookies, campaign data or CRM identifiers.
-  async function notifyMailbox(payload,result,signal){
+  async function notifyMailbox(payload,result){
     if(!result?.ok || result.duplicate || result.notification!=='browser' || payload.consent!==true)return null;
     const subject=['[APTREDLIGHT] Quote request',payload.language,payload.product,payload.country]
       .filter(Boolean).join(' · ').replace(/[\r\n\u2028\u2029]+/g,' ').slice(0,160);
@@ -176,14 +176,19 @@
       Country:payload.country,'Phone / WhatsApp':payload.phone,Product:payload.product,
       Quantity:payload.quantity,'Project details':payload.customization,Message:payload.message,
       Language:payload.language,'Source page':'https://www.aptredlight.com'+payload.submitted_from};
+    // The email service can take longer than the CRM request. Its own deadline
+    // must never interrupt the receipt or prompt the buyer to submit twice.
+    const delivery=new AbortController();
+    const expiry=setTimeout(()=>delivery.abort(),90000);
     try{
       const response=await fetch('https://formsubmit.co/ajax/hello@aptredlight.com',{
         method:'POST',mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'origin',
-        keepalive:true,signal,headers:{Accept:'application/json','Content-Type':'application/json'},
+        keepalive:true,signal:delivery.signal,headers:{Accept:'application/json','Content-Type':'application/json'},
         body:JSON.stringify(Object.fromEntries(Object.entries(fields).filter(([,v])=>v)))});
       const info=await response.json();
       return response.ok && (info?.success===true || info?.success==='true') && !/activat/i.test(String(info?.message));
     }catch{return false;}
+    finally{clearTimeout(expiry);}
   }
   function mount() {
     const home = document.querySelector('#h11 form#inquiry.apt-contact-form');
@@ -219,6 +224,7 @@
     const controls=form.elements;
     const get=name=>controls.namedItem(name);
     const success=content.querySelector('.success');
+    let receiptNumber=0;
     const send=form.querySelector('.send');
     const consent=get('consent');
     const status=form.querySelector('.status');
@@ -400,13 +406,16 @@
           failure(t.failure);
           return;
         }
-        const accepted=await notifyMailbox(payload,result,controller.signal);
+        // The saved enquiry is the receipt. Leave direct contact available
+        // while the independent email request is pending or unconfirmed.
+        const receipt=++receiptNumber;
         const alternate=success.querySelector('p');
-        alternate.hidden=accepted===true;
-        if(!alternate.hidden){
-          const direct=alternate.querySelector('a');
-          alternate.replaceChildren(language==='en'?'Your request is saved. For direct email, use ':t.emailLbl+' · ',direct);
-        }
+        const direct=alternate.querySelector('a');
+        alternate.replaceChildren(language==='en'?'Your request is saved. For direct email, use ':t.emailLbl+' · ',direct);
+        alternate.hidden=false;
+        void notifyMailbox(payload,result).then(accepted=>{
+          if(receipt===receiptNumber && accepted===true)alternate.hidden=true;
+        }).catch(()=>{}); // The CRM copy and email link are still available.
         measure('apt_quote_form_submit');
         suppress();current=null;initiated=false;
         form.reset();details.open=false;
@@ -420,6 +429,7 @@
       }
     });
     success.querySelector('button').addEventListener('click',()=>{
+      receiptNumber++;
       started=new Date().toISOString();form.hidden=false;success.hidden=true;get('name').focus();
     });
     window.addEventListener('hashchange',()=>{if(linkToQuote())open();});
