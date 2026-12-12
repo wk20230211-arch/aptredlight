@@ -54,6 +54,26 @@ class Fixture:
 
 
 class AuditFixtures(unittest.TestCase):
+    def test_large_sitemap_keeps_all_batches_and_last_error(self):
+        fixture = Fixture()
+        for i in range(1186):
+            url = audit.ORIGIN + '/guide-' + str(i)
+            fixture.urls.append(url)
+            fixture.responses[url] = (200, {'content-type': 'text/html'}, page(url))
+        fixture.set_maps()
+        report = fixture.run()
+        self.assertEqual(report['status'], 'passed')
+        self.assertEqual([b['count'] for b in report['batches']], [250] * 4 + [189])
+        self.assertEqual([r['url'] for r in report['results']
+                          if r['kind'] == 'sitemap_content'], fixture.urls)
+        fixture.responses[fixture.urls[-1]] = (404, {}, b'')
+        report = fixture.run()
+        self.assertEqual(report['status'], 'failed')
+        self.assertEqual(report['batches'][-1]['failed'], 1)
+        fixture.urls.append(fixture.urls[0])
+        fixture.set_maps()
+        self.assertIn('duplicate', fixture.run()['errors'][0])
+
     def test_arbitrary_sitemap_size_and_pdf_head(self):
         fixture = Fixture()
         report = fixture.run()
