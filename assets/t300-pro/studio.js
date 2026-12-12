@@ -5,9 +5,14 @@
  const main = byId('panelPhoto');
  const options = byId('t3request');
  const field = key => options.elements.namedItem(key);
+ let current=0,setting='';
  function show(index) {
+   current=(index+photos.length)%photos.length;
+   index=current;
+   byId('positionT').textContent=(index+1)+' / '+photos.length;
    const image = photos[index].querySelector('img');
    main.src = image.src;
+   byId('zoomT').href=image.src;
    main.alt = image.alt;
    main.width = image.width;
    main.height = image.height;
@@ -15,7 +20,20 @@
    photos.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
  }
  photos.forEach((button,i) => button.addEventListener('click',()=>show(i)));
- field('finish').addEventListener('change',()=>show(field('finish').value==='Black'?0:1));
+ field('finish').addEventListener('change',()=>show(field('finish').value==='Black'?2:0));
+
+ byId('previousT').onclick=()=>show(current-1);
+ byId('nextT').onclick=()=>show(current+1);
+ let start;
+ main.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+ main.ontouchend=e=>{if(!start)return;const p=e.changedTouches[0],dx=p.clientX-start.clientX;if(Math.abs(dx)>Math.max(45,Math.abs(p.clientY-start.clientY)*1.4))show(current-Math.sign(dx));start=null};
+ const scenes=[...root.querySelectorAll('[data-setting]')];
+ scenes.forEach((btn,i)=>btn.onclick=()=>{
+   setting=setting===btn.dataset.setting?'':btn.dataset.setting;
+   scenes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.setting===setting)));
+   if(setting)show(i+2);
+   update();byId('t3request').scrollIntoView({block:'start'});
+ });
  let logoUrl;
  field('artwork').addEventListener('change',()=>{
    const file = field('artwork').files[0];
@@ -41,12 +59,17 @@
    if(!logoUrl) byId('brandPreview').textContent=field('brand').value.trim()||'YOUR BRAND';
    const seven = field('spectrum').value.startsWith('7');
    byId('seven').hidden = !seven;
+   const waves=custom?[]:seven?[480,630,660,810,830,850,1060]:[630,660,810,850,940,1060];
+   byId('mixTitle').textContent=custom?'Custom request':seven?'For review':'Reference mix';
+   byId('wlList').replaceChildren(...waves.map(n=>{const el=document.createElement('span');el.textContent=n;el.className='wl'+n;return el;}));
+   if(custom)byId('wlList').textContent=field('custom').value.trim()||'Enter your preferred mix below.';
+   byId('dockSelection').textContent=field('finish').value+' · '+(custom?'Custom mix':waves.length+' wavelengths');
    const picks = name => [...options.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>el.value);
    const kit=picks('kit'), extra=picks('extra');
    byId('kitcount').textContent=kit.length ? kit.length+' selected · '+kit.join(', ') : 'Optional · No accessories selected';
    const spectrum = seven ? 'Request 480 / 630 / 660 / 810 / 830 / 850 / 1060 nm' : custom ? field('custom').value.trim()||'Custom mix to discuss' : '630 / 660 / 810 / 850 / 940 / 1060 nm';
    const brief = ['T300 PRO | '+field('project').value,field('finish').value+' housing | '+spectrum,
-    'Brand: '+(field('brand').value.trim()||'To confirm'),field('pack').value,
+    ...(setting?['Setting: '+setting]:[]),'Brand: '+(field('brand').value.trim()||'To confirm'),field('pack').value,
     ...(kit.length?['Quote separately: '+kit.join(', ')]:[]),
     ...(field('stand').selectedIndex?['Stand: '+field('stand').value]:[]),
     ...(extra.length?['Options: '+extra.join(', ')]:[]),
