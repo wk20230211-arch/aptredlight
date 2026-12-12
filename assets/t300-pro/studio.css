@@ -135,3 +135,14 @@ body:has(#t3) nav:not(#aptMainNav){position:static!important;inset:auto!importan
 #t3 .frame{height:min(88vw,41svh)}
 }
 @media(max-width:355px){#t3 .pair:has(select[name=finish]),#t3 .pair:has(input[name=market]){grid-template-columns:1fr;gap:0}}
+#t3 .pcStep{font-weight:700;letter-spacing:.04em;font-size:16px;padding:17px 0 8px;color:#762438;border-top:1px solid #e6d8d9;margin-top:20px}
+#t3 .pcSheet{margin:18px 0;background:#faf1f1;padding:18px;border-radius:16px;overflow-wrap:anywhere}
+#t3 .pcSheet small{font-size:12px;letter-spacing:.1em;color:#842637;font-weight:700}
+#t3 .pcSheet table{width:100%;table-layout:fixed;font-size:14px;margin:12px 0;border-collapse:collapse}
+#t3 .pcSheet td{border:0;border-bottom:1px solid #e7d9da;padding:10px 0;line-height:1.45}
+#t3 .pcSheet td:first-child{width:35%;color:#665558}
+#t3 #pcSave{color:#762438;text-decoration:underline;text-underline-offset:4px;background:none;border:0;padding:12px 0;cursor:pointer;font:600 15px Arial}
+#t3 .pcTrack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:18px;margin:24px 0 10px}
+#t3 .pcTrack>div{padding:16px 4px;border-top:3px solid #f2d4d7}
+#t3 .pcTrack b{font-size:18px;color:#762438}
+#t3 .pcTrack p{font-size:15px;line-height:1.5;margin:10px 0 0}

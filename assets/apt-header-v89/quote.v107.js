@@ -420,6 +420,7 @@
         suppress();current=null;initiated=false;
         form.reset();details.open=false;
         form.hidden=true;success.hidden=false;
+        if(location.pathname==='/products/t300.html'&&payload.message?.includes('[T300 PRO]'))window.t300Claim?.(success,result.lead_id,payload.request_id);
         success.focus({preventScroll:true});
         success.scrollIntoView({block:'nearest'});
       }catch{failure(t.failure);}
@@ -429,7 +430,7 @@
       }
     });
     success.querySelector('button').addEventListener('click',()=>{
-      receiptNumber++;
+      success.querySelector('.pcAccess')?.remove();receiptNumber++;
       started=new Date().toISOString();form.hidden=false;success.hidden=true;get('name').focus();
     });
     window.addEventListener('hashchange',()=>{if(linkToQuote())open();});

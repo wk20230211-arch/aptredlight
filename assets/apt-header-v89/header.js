@@ -304,6 +304,6 @@
   if (typeof document==='undefined' || !document.currentScript?.src || window.aptQuoteInstalled || document.querySelector('script[data-apt-quote-loader]')) return;
   const script=document.createElement('script');
   script.dataset.aptQuoteLoader='1';
-  script.src=new URL('quote.v107.js',document.currentScript.src).href;
+  script.src=new URL('quote.v107.js',document.currentScript.src).href;if(location.pathname==='/products/t300.html')script.src+='?pc=2';
   document.head.appendChild(script);
 })();
