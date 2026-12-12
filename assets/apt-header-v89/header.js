@@ -55,7 +55,7 @@
         <div class="apt-topbar-center"><span>Official Site Only:</span> <a href="${origin}/" class="apt-topbar-domain">www.aptredlight.com</a> <span class="apt-topbar-sep" aria-hidden="true">|</span> <span class="apt-topbar-warning">Beware of Counterfeits</span></div>
         <div class="apt-topbar-right">
           <a href="tel:+8618823435519" class="apt-topbar-link" aria-label="Phone +86 188 2343 5519">${icon("phone")}<span>+86 188 2343 5519</span></a>
-          <a href="mailto:HELLO@APTREDLIGHT.COM" class="apt-topbar-link" aria-label="Email HELLO@APTREDLIGHT.COM">${icon("mail")}<span>HELLO@APTREDLIGHT.COM</span></a>
+          <a href="mailto:hello@aptredlight.com" class="apt-topbar-link" aria-label="Email hello@aptredlight.com">${icon("mail")}<span>hello@aptredlight.com</span></a>
         </div>
       </div></div>
       <div class="apt-mainbar"><div class="apt-mainbar-inner">
@@ -262,4 +262,14 @@
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once: true});
   else init();
+})();
+
+// Shared quote form on public pages, including the CMS header. The original
+// inline form and its anchors remain available if this script cannot load.
+(() => {
+  if (typeof document==='undefined' || !document.currentScript?.src || window.aptQuoteInstalled || document.querySelector('script[data-apt-quote-loader]')) return;
+  const script=document.createElement('script');
+  script.dataset.aptQuoteLoader='1';
+  script.src=new URL('quote.v101.js',document.currentScript.src).href;
+  document.head.appendChild(script);
 })();

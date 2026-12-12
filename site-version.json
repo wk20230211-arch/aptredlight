@@ -1,9 +1,7 @@
 {
   "brand": "APTREDLIGHT",
-  "version": "100",
-  "release": "2026.12.12.100",
+  "version": "101",
+  "release": "2026.12.12.101",
   "homepage": "https://www.aptredlight.com/",
-  "updated": [
-    "w100-canonical-article-address"
-  ]
+  "updated": ["quote-popup", "home-enquiry", "email-notification"]
 }
