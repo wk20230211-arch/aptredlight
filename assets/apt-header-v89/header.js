@@ -231,6 +231,7 @@
       choice.removeAttribute('aria-current');
       const alternate=document.head.querySelector('link[rel~="alternate"][hreflang="'+code+'" i]');
       let route=base;
+      if(/^\/cms\//.test(location.pathname) && ["/cms/about-us/","/cms/certificate/","/cms/company-history/","/cms/customized/distribution/","/cms/customized/jdm/","/cms/customized/odm/","/cms/customized/oem/","/cms/customized/private-label/","/cms/customized/technology-customization/","/cms/customized/","/cms/exhibition/","/cms/factory/","/cms/homepage-factory-video-library/","/cms/product-center/apt-3050-ultra/","/cms/product-center/apt-a13/","/cms/product-center/apt-masks/","/cms/product-center/apt-t1260/","/cms/product-center/apt-t300/","/cms/solution/athletic-team-training/","/cms/solution/beauty-skin-care/","/cms/solution/commercial-leisure/","/cms/solution/gyms-fitness/","/cms/solution/pet-hospitals-clinics-grooming/","/cms/solution/physiotherapy-rehabilitation/","/cms/solution/spa-sauna/","/cms/solution/wellness-centers/","/cms/solution/yoga-pilates/","/cms/solution/","/cms/video/"].includes(location.pathname))route=base+location.pathname.slice(1);
       const prior=choice.getAttribute('href')||'';
       if(/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?products\/[a-z0-9-]+\.html$/.test(prior))route=prior;
       if(alternate){
@@ -248,7 +249,7 @@
     const refreshChoices=()=>{
       for(const [choice,route] of routes){
         const fragment=location.hash;
-        const related=route.includes('/products/') || home;
+        const related=route.includes('/products/') || home || !!document.head.querySelector('link[hreflang="x-default"]') || location.pathname.startsWith("/cms/");
         const product=location.pathname.match(/\/products\/(3050-ultra|t300|a13|smart-voice-mask)\.html$/)?.[1];
         const hash=product && !related ? '#'+product : related || ['#get-quote','#rfq-contact','#product-categories','#h03'].includes(fragment)?fragment:'';
         choice.setAttribute('href',route+location.search+hash);
@@ -303,6 +304,6 @@
   if (typeof document==='undefined' || !document.currentScript?.src || window.aptQuoteInstalled || document.querySelector('script[data-apt-quote-loader]')) return;
   const script=document.createElement('script');
   script.dataset.aptQuoteLoader='1';
-  script.src=new URL('quote.v102.js?ver=106',document.currentScript.src).href;
+  script.src=new URL('quote.v107.js',document.currentScript.src).href;
   document.head.appendChild(script);
 })();
