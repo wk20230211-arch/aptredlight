@@ -18,6 +18,8 @@ PROJECT = 'appgprj_6addb8c872b081918d711d7bc0c5cbf4'
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 RELEASE_KEYS = ('schema', 'project_id', 'source_origin', 'source_commit',
                 'sites_version', 'manifest_sha256', 'canonical_origin')
+BATCH_SIZE = 250
+MAX_URLS = 50000
 MAX_BODY = 2 * 1024 * 1024
 LEGACY = {
     '/catalog.html': '/#collection', '/quality-process.html': '/#quality',
@@ -213,8 +215,8 @@ class Audit:
             if any(len(node.findall(NS + 'loc')) != 1 for node in root.findall(NS + 'url')):
                 raise ValueError('Each sitemap content record must have exactly one loc')
             urls = [(node.text or '').strip() for node in root.findall(NS + 'url/' + NS + 'loc')]
-            if not urls or len(urls) != len(set(urls)) or len(urls) > 1000:
-                raise ValueError('Empty, duplicate, or over-limit sitemap (split audits above 1000 URLs)')
+            if not urls or len(urls) != len(set(urls)) or len(urls) > MAX_URLS:
+                raise ValueError('Empty, duplicate, or over-limit sitemap')
             for url in urls:
                 parsed = trusted_url(url)
                 if parsed.query or parsed.fragment or parsed.path.endswith('/index.html'):
@@ -232,7 +234,16 @@ class Audit:
                     [node.text for node in root.findall(NS + 'sitemap/' + NS + 'loc')] != [ORIGIN + '/sitemap.xml']):
                 raise ValueError('Compatibility sitemap index must point only to the primary sitemap')
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-                self.report['results'].extend(pool.map(self.document, urls))
+                self.report['batches'] = []
+                for start in range(0, len(urls), BATCH_SIZE):
+                    batch = urls[start:start + BATCH_SIZE]
+                    rows = list(pool.map(self.document, batch))
+                    self.report['results'].extend(rows)
+                    self.report['batches'].append({
+                        'start': start + 1, 'count': len(rows),
+                        'failed': sum(bool(row['errors']) for row in rows)})
+            if len(self.report['results']) != len(urls):
+                raise ValueError('Incomplete sitemap audit')
             query = '?utm_source=seo-check'
             aliases = [(ORIGIN + directory + 'index.html' + query,
                         ORIGIN + directory + query) for directory in INDEX_DIRS]
