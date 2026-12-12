@@ -170,6 +170,37 @@ class HostingerDeployTests(unittest.TestCase):
         path.write_bytes(json_bytes(original))
         self.assertEqual(self.rollback()['status'], 'rolled_back')
 
+    def test_prior_deployments_checked_before_new_upload(self):
+        root, base, txn = DEPLOY.target_paths(self.web,self.transaction,False)
+        DEPLOY.check_prior_deployments(root,base)
+        (base / 'lock').mkdir()
+        with self.assertRaisesRegex(DEPLOY.DeployError,'lock'):
+            DEPLOY.check_prior_deployments(root,base)
+        (base / 'lock').rmdir()
+        (txn / 'backup').mkdir()
+        with self.assertRaisesRegex(DEPLOY.DeployError,'backup'):
+            DEPLOY.check_prior_deployments(root,base)
+        for status in ('applying','prepared','applied','rollback_failed','rolled_back','finalized'):
+            record = {'schema':1,'id':self.transaction,'web_root':str(root),'status':status}
+            DEPLOY.write_json(txn / 'transaction.json',record)
+            if status in ('rolled_back','finalized'):
+                DEPLOY.check_prior_deployments(root,base)
+            else:
+                with self.assertRaises(DEPLOY.DeployError):
+                    DEPLOY.check_prior_deployments(root,base)
+        self.assertEqual(self.baseline,self.web_snapshot())
+
+    def test_preflight_receipt_reports_block_without_upload_or_restore(self):
+        problem = DEPLOY.DeployError('Remote step failed.',{'error':'Unresolved transaction.'})
+        with mock.patch.object(DEPLOY,'run_remote',side_effect=problem) as remote:
+            with self.assertRaises(DEPLOY.DeployError) as raised:
+                DEPLOY.deploy(SimpleNamespace(),self.manifest)
+            self.assertEqual(remote.call_count,1)
+            self.assertEqual(remote.call_args[0][1],'bootstrap')
+            self.assertEqual(raised.exception.receipt['failed_phase'],'preflight')
+            self.assertEqual(raised.exception.receipt['failure_reason'],'Unresolved transaction.')
+            self.assertEqual(self.baseline,self.web_snapshot())
+
     def test_validate_release_hashes_and_complete_pointer(self):
         result = DEPLOY.validate_release(self.release, self.pointer)
         self.assertEqual(result, self.manifest)
