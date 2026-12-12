@@ -326,15 +326,29 @@ def pending_deployment_summary(root, base):
     return summary
 
 
-def check_prior_deployments(root, base):
+# Owner-approved recovery for the interrupted November transaction only.
+PRIOR_ID = 'b8346d7c7be442a186c46fe1cc6b0a90'
+def approved_recovery(root, base, pointer):
+    if not (base / 'lock').exists() or not pointer or pointer.get('sites_version') != 104 or pointer.get('manifest_sha256') != 'c32a3646f8bad0c813c9a86370570fdcf2d435623674ede4cb59ec17f7525832':
+        return False
+    state = pending_deployment_summary(root, base)
+    expected = dict(backup_id=PRIOR_ID,locked_at='2026-11-24T21:36:05Z',phase='rollback_failed',
+                    backup_verified=True,sites_version=72,live_version=72,files=201,touched=201,other_changes=87)
+    return all(state.get(k)==v for k,v in expected.items()) and digest(regular_under(root,ORIGINAL)) == 'a1f53950808d3bfa1239cd56e84a4677c0f5c22a9d90e17bbaa4946664bec5f1'
+
+
+def check_prior_deployments(root, base, pointer=None):
     """Block before upload if any earlier transaction might still own live files."""
     lock = base / 'lock'
-    if lock.is_symlink() or lock.exists():
+    recovery = approved_recovery(root,base,pointer)
+    if lock.is_symlink() or (lock.exists() and not recovery):
         raise DeployError('An earlier deployment lock is present. Inspect its transaction before publishing.',
                           {'prior_deployment':pending_deployment_summary(root, base)})
     for txn in base.glob('txn-*'):
         require(not txn.is_symlink() and txn.is_dir() and txn.stat().st_uid == os.geteuid(),
                 'Cannot confirm ownership of an earlier deployment directory.')
+        if recovery and txn.name == 'txn-' + PRIOR_ID:
+            continue
         record = txn / 'transaction.json'
         require(not record.is_symlink(), 'Unsafe prior deployment record.')
         if not record.exists():
@@ -349,7 +363,7 @@ def check_prior_deployments(root, base):
         meta = load_json(record)
         require(isinstance(meta,dict) and meta.get('schema') == 1 and
                 meta.get('web_root') == str(root) and txn.name == 'txn-' + str(meta.get('id')) and
-                meta.get('status') in ('finalized','rolled_back'),
+                meta.get('status') in ('finalized','rolled_back','superseded_after_snapshot'),
                 'An earlier deployment has not finished or rolled back. Review its backup first.')
 
 
@@ -361,12 +375,17 @@ def remote_prepare(web_root, transaction_id, manifest, archive_path, allow_downg
     validate_pointer(manifest.get('release'))
     acquired = False
     try:
-        try:
-            (base / 'lock').mkdir(mode=0o700)
-        except FileExistsError:
-            raise DeployError('Another deployment holds the cooperative lock; nothing was overwritten.') from None
-        write_json(base / 'lock' / 'owner.json',{'transaction_id':transaction_id,'at':now()})
-        acquired = True
+        recovery = approved_recovery(root,base,manifest['release'])
+        if recovery:
+            check_prior_deployments(root,base,manifest['release'])
+            lock_check(base,PRIOR_ID)
+        else:
+            try:
+                (base / 'lock').mkdir(mode=0o700)
+            except FileExistsError:
+                raise DeployError('Another deployment holds the cooperative lock; nothing was overwritten.') from None
+            write_json(base / 'lock' / 'owner.json',{'transaction_id':transaction_id,'at':now()})
+            acquired = True
         old = validate_pointer(load_json(regular_under(root,'source-release.json')))
         new = manifest['release']
         require(allow_downgrade or new['sites_version'] >= old['sites_version'], 'Refusing a version downgrade; use the explicit rollback command.')
@@ -393,7 +412,22 @@ def remote_prepare(web_root, transaction_id, manifest, archive_path, allow_downg
         write_json(txn / 'manifest.json',manifest)
         write_json(txn / 'transaction.json',meta)
         write_json(txn / 'missing-files.json',missing)
-        return receipt(meta)
+        if recovery:
+            require(approved_recovery(root,base,new), 'Prior release changed during backup.')
+            prior = base / ('txn-' + PRIOR_ID)
+            saved = read_transaction(root,base,prior,PRIOR_ID)
+            require(load_json(txn / 'transaction.json') == meta and
+                    all(digest(regular_under(backup,k)) == v == digest(regular_under(root,k)) for k,v in hashes.items()),
+                    'Current-site backup did not verify.')
+            # Serialize the ownership transfer and keep the original record and backup.
+            (prior / 'handover').mkdir(mode=0o700)
+            lock_check(base,PRIOR_ID)
+            write_json(prior / 'handover' / 'original.json',saved)
+            write_json(prior / 'handover' / 'owner.json',lock_read(base))
+            saved.update(status='superseded_after_snapshot',replaced_by=transaction_id,snapshot_at=now())
+            write_json(prior / 'transaction.json',saved)
+            write_json(base / 'lock' / 'owner.json',{'transaction_id':transaction_id,'at':now()})
+        return receipt(meta,backup_verified=True,backed_up=len(existing),new_paths=len(missing),recovered_prior=recovery)
     except Exception:
         if acquired:
             lock_release(base,transaction_id)
@@ -591,7 +625,7 @@ def remote_entry(args):
     pointer = validate_pointer(json.loads(base64.b64decode(args.pointer_b64)))
     root, base, txn = target_paths(args.web_root,args.transaction_id)
     if args.operation == 'bootstrap':
-        check_prior_deployments(root, base)
+        check_prior_deployments(root, base, pointer)
         require(not (txn / 'archive.tar').exists() and not (txn / 'transaction.json').exists(), 'Transaction ID has already been used.')
         return {'status':'staging_ready','archive_path':str(txn / 'archive.tar'),'http_verified':False}
     if args.operation == 'prepare':
