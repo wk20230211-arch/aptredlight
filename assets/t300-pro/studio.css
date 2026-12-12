@@ -146,3 +146,68 @@ body:has(#t3) nav:not(#aptMainNav){position:static!important;inset:auto!importan
 #t3 .pcTrack>div{padding:16px 4px;border-top:3px solid #f2d4d7}
 #t3 .pcTrack b{font-size:18px;color:#762438}
 #t3 .pcTrack p{font-size:15px;line-height:1.5;margin:10px 0 0}
+/* Buyer flow */
+#t3 [hidden]{display:none!important}
+#t3 .keyfacts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 14px}
+#t3 #unitsT{font-size:14px;color:#7a2433;border:1px solid #dfc5c7;border-radius:18px;padding:4px 10px;min-height:34px;width:auto;min-width:44px}
+#t3 #buySteps,#t3 #quickT{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#t3 #buySteps{border-radius:14px;background:#f6f4f2;padding:4px;margin:0 0 16px}
+#t3 #buySteps button{border:0;background:transparent;padding:9px 0;color:#433b39;font-size:14px;font-weight:bold;border-radius:10px}
+#t3 #buySteps button span{font-weight:normal;font-size:12px;margin-right:2px}
+#t3 #buySteps button[aria-current]{background:white;box-shadow:0 1px 6px #392c2619;color:#921936}
+#t3 #buySteps button[aria-current] span{font-weight:bold}
+#t3 .wlTitle{border:none;margin:0;padding:13px 0 4px}
+#t3 #wlList{margin-bottom:0;overflow-wrap:anywhere}
+#t3 #quickT{grid-template-columns:repeat(6,1fr);margin:8px 0 12px}
+#t3 #quickT button{font-size:14px;padding:5px;border-radius:22px}
+#t3 #quickT button[aria-pressed=true],#t3 #buySteps button:hover,#t3 #quickT button:hover{background:#f2d4d7;color:#51212b}
+#t3 #stepFoot{display:flex;gap:10px;margin-top:16px}
+#t3 #stepFoot button,#t3 .cta{border-radius:30px;font-weight:600;min-height:48px;margin:0}
+#t3 #stepFoot #forwardT{background:#201e20;color:white;border:0}
+#t3 #stepFoot #backT{width:26%}
+#t3 .cta{background:transparent;border:1px solid #b32630;margin:9px 0;color:#9c2134;padding:11px}
+#t3 #t3request:has(#part4:not([hidden])) .cta,#t3 .cta:hover{color:white;background:#a92132}
+#t3 #stepFoot:has(#forwardT[hidden]){margin:0}
+#t3 #stepFoot:has(#forwardT[hidden]) #backT{width:auto;padding:0;border:none;text-decoration:underline}
+#t3 .buyPart details{margin:8px 0;padding:0;background:transparent}
+#t3 .buyPart summary{font-size:15px;line-height:1.4;min-height:44px;padding:12px 0}
+#t3 #viewerT{position:fixed;inset:0;margin:auto;background:white;color:#201e20;border:0;border-radius:18px;padding:14px;max-width:96vw;width:840px;max-height:95dvh;overflow:auto}
+#t3 #viewerT::backdrop{background:#1b171bd9}
+#t3 #viewerT>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#t3 #viewerT button{width:auto;border-radius:30px;font-size:14px;min-width:44px;padding:8px}
+#t3 #viewerT>div:first-child button{font-size:22px}
+#t3 #viewerPic{height:min(70dvh,800px);margin:8px 0}
+#t3 #viewerT a{color:#822536}
+#t3 .block{padding:32px 0 10px;margin-top:34px}
+#t3 .scenes article{display:grid;grid-template-columns:45% 1fr;align-items:center}
+#t3 .scenes article>div{padding:20px}
+#t3 .scenes img{height:100%;object-fit:cover}
+#t3 .scenes h3{font-size:22px}
+#t3 .scenes p{font-size:15px}
+#t3 :focus-visible{outline:3px solid #9e3a53;outline-offset:2px}
+@media(min-width:821px){
+#t3 .frame{height:clamp(285px,52svh,560px)}
+#t3 .thumbs{margin:10px auto;max-width:500px}
+#t3 .shortcuts{margin-top:0;gap:7px 14px}
+#t3 #t3request{scroll-margin-top:115px}
+}
+@media(max-width:1050px){#t3 #buySteps button span{display:none}}
+@media(max-width:820px){
+#t3 #t3name{grid-row:1;margin:2px 0 0;font-size:32px}
+#t3 #t3name span{font-size:19px;line-height:1.2}
+#t3 .keyfacts{grid-row:2;margin:4px 0 8px}
+#t3 .showcase figure{grid-row:3}
+#t3 .thumbs{grid-row:4}
+#t3 .shortcuts{grid-row:5;gap:2px 12px;margin:6px 0 14px}
+#t3 .shortcuts a{font-size:13px}
+#t3 .frame{height:min(82vw,37svh);min-height:220px}
+#t3 #buySteps button{font-size:13px}
+#t3 .pair:has(select[name=finish]){grid-template-columns:41% 1fr}
+#t3 .block{margin-top:20px;padding-top:24px}
+#t3 .scenes img{height:auto;object-fit:contain}
+#t3 .scenes article>div{padding:14px}
+#t3 .scenes h3{font-size:19px}
+#t3 .scenes button{padding:8px 10px;font-size:14px}
+}
+@media(max-width:480px){#t3 .scenes article{display:block}#t3 #viewerT>div{font-size:12px}}
+@media(max-width:370px){#t3 .pair:has(select[name=finish]){grid-template-columns:1fr}}

@@ -31,7 +31,7 @@
  scenes.forEach((btn,i)=>btn.onclick=()=>{
    setting=setting===btn.dataset.setting?'':btn.dataset.setting;
    scenes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.setting===setting)));
-   if(setting)show(i+2);
+   if(setting)show(i+2);go(1,false);
    update();byId('t3request').scrollIntoView({block:'start'});
  });
  let logoUrl;
@@ -64,6 +64,8 @@
    byId('wlList').replaceChildren(...waves.map(n=>{const el=document.createElement('span');el.textContent=n;el.className='wl'+n;return el;}));
    if(custom)byId('wlList').textContent=field('custom').value.trim()||'Enter your preferred mix below.';
    byId('dockSelection').textContent=field('finish').value+' · '+(custom?'Custom mix':waves.length+' wavelengths');
+   byId('finishHint').hidden=field('finish').selectedIndex<2;
+   for(const b of byId('quickT').children)b.setAttribute('aria-pressed',String(field('units').value===b.textContent));
    const picks = name => [...options.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>el.value);
    const kit=picks('kit'), extra=picks('extra');
    byId('kitcount').textContent=kit.length ? kit.length+' selected · '+kit.join(', ') : 'Optional · No accessories selected';
@@ -71,7 +73,7 @@
    const specs=[...options.querySelectorAll('[data-spec]')].filter(f=>f.value.trim()).map(f=>f.dataset.spec+': '+f.value.trim());
    if(picks('hardware').length)specs.push('Mounting: '+picks('hardware').join(', '));
    if(picks('qc').length)specs.push('QC: '+picks('qc').join(', '));
-   byId('pcRows').replaceChildren(...[['T300 PRO',field('finish').value+' · '+field('spectrum').value],['Order', (field('units').value||'TBC')+' units · '+(field('market').value||'Market open')],['Packaging',field('pack').value],['Price tiers',field('tiers').value||'Request a quote']].map(row=>{const tr=document.createElement('tr');for(const v of row)tr.insertCell().textContent=v;return tr}));
+   byId('pcRows').replaceChildren(...[['T300 PRO',field('finish').value+' · '+field('spectrum').value],['Order', (field('units').value||'TBC')+' units · '+(field('market').value||'Market open')],['Packaging',field('pack').value],['Brand',field('brand').value||'To confirm'],['Kit',kit.concat(picks('hardware')).join(', ')||'No extras'],['Test records',picks('qc').join(', ')||'To confirm'],['Price tiers',field('tiers').value||'Request a quote']].map(row=>{const tr=document.createElement('tr');for(const v of row)tr.insertCell().textContent=v;return tr}));
    const brief = ['T300 PRO | '+field('project').value,field('finish').value+' housing | '+spectrum,
     ...specs,...(setting?['Setting: '+setting]:[]),'Brand: '+(field('brand').value.trim()||'To confirm'),field('pack').value,
     ...(kit.length?['Quote separately: '+kit.join(', ')]:[]),
@@ -86,7 +88,7 @@
  }
  options.addEventListener('input',update);
  options.addEventListener('change',update);
- byId('askQc').onclick=()=>{field('distance').value='3, 6, 9 and 12 inches';update();field('distance').focus({preventScroll:true});};
+ byId('askQc').onclick=()=>{go(2,false);options.querySelector('[name=qc][value=Irradiance]').checked=true;options.querySelector('[name=qc]').closest('details').open=true;field('distance').value='3, 6, 9 and 12 inches';update();field('distance').focus({preventScroll:true});};
  options.addEventListener('submit',event=>{
    window.pcFields=[...new FormData(options)].filter(([k,v])=>typeof v==='string'&&v).concat([['setting',setting]]);
    event.preventDefault();
@@ -104,9 +106,63 @@
    if(combined.length>message.maxLength){byId('backup').hidden=false;return;}
    message.value=combined;
    quote.elements.namedItem('product').value='T300 PRO';
-   if(field('units').value) quote.elements.namedItem('quantity').value=field('units').value;
+   quote.elements.namedItem('quantity').value=field('units').value;
    message.dispatchEvent(new Event('input',{bubbles:true}));
  });
+window.addEventListener("click",ev=>{if(ev.button===0&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&!ev.altKey&&ev.target.closest?.("a.apt-cta-btn[data-apt-quote]")&&window.openAptQuoteModal){ev.preventDefault();ev.stopPropagation();options.requestSubmit()}},true);
+const steps=[...byId('buySteps').children],parts=steps.map(b=>byId(b.getAttribute('aria-controls')));
+let step=0;
+function go(i,move=true){
+ step=i;
+ parts.forEach((part,n)=>{
+   part.hidden=n!==i;
+   if(n===i)steps[n].setAttribute('aria-current','step');else steps[n].removeAttribute('aria-current');
+ });
+ byId('backT').hidden=i===0;
+ byId('forwardT').hidden=i===3;
+ byId('forwardT').textContent=['Brand & order →','Accessories & testing →','Review configuration →',''][i];
+ if(move){steps[i].focus({preventScroll:true});options.scrollIntoView({block:'start'})}
+}
+steps.forEach((b,i)=>b.onclick=()=>go(i));
+byId('backT').onclick=()=>go(step-1);
+byId('forwardT').onclick=()=>{if(step===1&&!field('units').reportValidity())return;go(step+1)};
+options.addEventListener('invalid',ev=>{const n=parts.findIndex(el=>el.contains(ev.target));if(n!==-1&&n!==step)go(n)},true);
+for(const b of byId('quickT').children)b.onclick=()=>{field('units').value=b.textContent;update()};
+byId('buySteps').hidden=byId('stepFoot').hidden=false;
+go(0,false);
+function kitOpen(){go(2,false);byId('accessories').closest('details').open=true}
+root.querySelector('a[href="#accessories"]').onclick=kitOpen;
+if(location.hash==='#accessories')kitOpen();
+byId('specT').querySelector('a[href="#t3request"]').onclick=()=>go(0,false);
+byId('unitsT').onclick=function(){
+ const inches=this.textContent==='in';
+ byId('sizeT').textContent=inches?'35.9 × 11.8 × 2.8 in':'912 × 300 × 70 mm';
+ this.textContent=inches?'mm':'in';
+ this.setAttribute('aria-label','Show dimensions in '+(inches?'millimetres':'inches'));
+};
+const viewer=byId('viewerT'),[close,prev,next]=viewer.querySelectorAll('button');
+let slides=[],slide=0;
+function view(i){
+ slide=(i+slides.length)%slides.length;
+ const [src,description]=slides[slide];
+ byId('viewerPic').src=src;byId('viewerPic').alt=description;
+ byId('viewerLabel').textContent=(slide+1)+' / '+slides.length+' · '+description;
+ viewer.querySelector('a').href=src;
+}
+function openSet(ev,items,i){
+ if(!viewer.showModal||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
+ ev.preventDefault();slides=items;view(i);viewer.showModal()
+}
+byId('zoomT').onclick=ev=>openSet(ev,photos.map(b=>[b.querySelector('img').src,b.title]),current);
+for(const css of ['.proof a','.t3cards a']){
+ const links=[...root.querySelectorAll(css)];
+ links.forEach((a,i)=>a.onclick=ev=>openSet(ev,links.map(link=>[link.href,link.querySelector('img').alt]),i))
+}
+prev.onclick=()=>view(slide-1);next.onclick=()=>view(slide+1);close.onclick=()=>viewer.close();
+viewer.onkeydown=ev=>{if(ev.key==='ArrowLeft')prev.click();if(ev.key==='ArrowRight')next.click()};
+viewer.onclick=ev=>{if(ev.target===viewer)viewer.close()};
+
+
 function save(text,name){
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
@@ -119,7 +175,7 @@ try{
    if(el.type==='checkbox'){if(el.value===value)el.checked=true}else el.value=value;
   }
  }
- if(fields.length)field('finish').dispatchEvent(new Event('change'));
+ if(fields.length){field('finish').dispatchEvent(new Event('change'));go(3,false)}
 }catch{}
 window.t300Claim=async(success,id,request)=>{
  const secret=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');
