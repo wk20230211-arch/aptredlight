@@ -303,6 +303,6 @@
   if (typeof document==='undefined' || !document.currentScript?.src || window.aptQuoteInstalled || document.querySelector('script[data-apt-quote-loader]')) return;
   const script=document.createElement('script');
   script.dataset.aptQuoteLoader='1';
-  script.src=new URL('quote.v102.js?ver=105',document.currentScript.src).href;
+  script.src=new URL('quote.v102.js?ver=106',document.currentScript.src).href;
   document.head.appendChild(script);
 })();

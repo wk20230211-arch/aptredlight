@@ -155,7 +155,7 @@
       </details>
       <input name="website_confirm" type="text" autocomplete="off" tabindex="-1" hidden>
     </fieldset>
-    <label class="consent"><input type="checkbox" name="consent" required><span>APTREDLIGHT may save my enquiry and contact me. <a href="https://aptredlight-wellness.wk20230211.chatgpt.site/privacy.html" target="_blank" rel="noopener">Privacy notice</a></span></label>
+    <label class="consent"><input type="checkbox" name="consent" required><span>APTREDLIGHT may save my enquiry and contact me. <a href="https://www.aptredlight.com/privacy.html" target="_blank" rel="noopener">Privacy notice</a></span></label>
     <button class="send" type="submit">Request a quote</button>
     <p class="status" role="alert"></p>
     <p class="fallback">Or email <a href="mailto:${email}">${email}</a></p>
