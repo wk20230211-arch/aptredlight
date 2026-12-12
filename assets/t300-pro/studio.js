@@ -39,11 +39,20 @@
    const custom = field('spectrum').value==='Custom mix';
    byId('mix').hidden = !custom;
    if(!logoUrl) byId('brandPreview').textContent=field('brand').value.trim()||'YOUR BRAND';
-   const spectrum = custom ? field('custom').value.trim()||'Custom mix to discuss' : '630 / 660 / 810 / 850 / 940 / 1060 nm';
+   const seven = field('spectrum').value.startsWith('7');
+   byId('seven').hidden = !seven;
+   const picks = name => [...options.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>el.value);
+   const kit=picks('kit'), extra=picks('extra');
+   byId('kitcount').textContent=kit.length ? kit.length+' selected · '+kit.join(', ') : 'Optional · No accessories selected';
+   const spectrum = seven ? 'Request 480 / 630 / 660 / 810 / 830 / 850 / 1060 nm' : custom ? field('custom').value.trim()||'Custom mix to discuss' : '630 / 660 / 810 / 850 / 940 / 1060 nm';
    const brief = ['T300 PRO | '+field('project').value,field('finish').value+' housing | '+spectrum,
     'Brand: '+(field('brand').value.trim()||'To confirm'),field('pack').value,
+    ...(kit.length?['Quote separately: '+kit.join(', ')]:[]),
+    ...(field('stand').selectedIndex?['Stand: '+field('stand').value]:[]),
+    ...(extra.length?['Options: '+extra.join(', ')]:[]),
+    ...(field('more').value.trim()?[field('more').value.trim()]:[]),
     'Quantity: '+(field('units').value||'To confirm'), 'Destination: '+(field('market').value.trim()||'To confirm'),
-    'Please quote lead time, pricing and available QC records at '+field('distance').value+'.'].join('\n');
+    'Please quote MOQ, lead time, pricing and available QC records at '+field('distance').value+'.'].join('\n');
    byId('t3brief').textContent=brief;
    byId('t3wa').href='https://wa.me/8618823435519?text='+encodeURIComponent(brief);
    return brief;
