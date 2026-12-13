@@ -165,6 +165,7 @@ viewer.onkeydown=ev=>{if(ev.key==='ArrowLeft')prev.click();if(ev.key==='ArrowRig
 viewer.onclick=ev=>{if(ev.target===viewer)viewer.close()};
 
 
+byId('tierSet').onclick=()=>{field('tiers').value='10, 50, 100, 500, 1000';update();field('tiers').focus()};
 function layoutSummary(){
  const n=Number(field('perStand').value),q=Number(field('units').value);
  return field('stand').value+(n?' · '+n+' per stand · '+(q>0&&q%n===0?q/n+' stands':'confirm stand quantity'):'')
@@ -275,6 +276,23 @@ byId('uploadT').onclick=()=>art.click();
 art.addEventListener('change',()=>{halt();turn(90);paintBrand();byId('fileNote').textContent=logoUrl?'Preview only. Send artwork separately for production.':'Select a PNG or JPG up to 3 MB.'});
 byId('clearT').onclick=()=>{art.value='';art.dispatchEvent(new Event('change',{bubbles:true}))};
 paintBrand();turn(55);
+const incoming=location.hash.match(/^#quick-([0-4])-([1-9]\d{0,3})-([0-2])-([01])-([01])$/);
+if(incoming){
+ const [,idx,num,finish,wl,tiers]=incoming.map(Number);
+ field('finish').selectedIndex=finish;
+ field('spectrum').selectedIndex=wl;
+ if(idx){
+  count.value=num;renderSet(idx-1);
+  field('stand').selectedIndex=idx;
+  field('perStand').value=cards[idx-1].dataset.count;
+ }
+ field('units').value=num*(Number(field('perStand').value)||1);
+ field('tiers').value=tiers?'10, 50, 100, 500, 1000':'';
+ field('finish').dispatchEvent(new Event('change',{bubbles:true}));
+ go(3);
+}
+
+
 
 
 window.t300Claim=async(success,id,request)=>{

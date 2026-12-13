@@ -1,0 +1,16 @@
+#aptQuick{background:#f9f6f4;color:#241e20;border:1px solid #ede3e0;border-radius:20px;padding:clamp(14px,2vw,24px);margin:18px 0;font:500 15px/1.4 system-ui,sans-serif;scroll-margin-top:110px;text-align:start;min-width:0;overflow-wrap:anywhere}
+#aptQuick *{box-sizing:border-box}
+#aptQuick strong{font-size:19px;letter-spacing:-.02em}
+#aptQuick .aqTop,#aptQuick .aqPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0 6px}
+#aptQuick .aqTop{grid-template-columns:34% minmax(0,1fr);align-items:center}
+#aptQuick img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px;background:white}
+#aptQuick label{display:block;font-size:14px;font-weight:600}
+#aptQuick select,#aptQuick input[type=number]{display:block;width:100%;min-width:0;min-height:44px;border:1px solid #ccc5c1;background:white;color:#201e20;border-radius:10px;padding:6px;font:400 16px system-ui;margin:4px 0}
+#aptQuick small{display:block;color:#61565b;font-size:13px;line-height:1.55}
+#aptQuick .aqCheck,#aptQuick .aqSum{display:flex;gap:10px;align-items:center;margin:14px 0 4px}
+#aptQuick .aqCheck input{width:19px;height:19px;accent-color:#93213a;flex:none}
+#aptQuick .aqSum{justify-content:space-between;border-top:1px solid #dfd4d1;padding-top:14px;font-weight:650;flex-wrap:wrap}
+#aptQuick output{font-size:20px;font-variant-numeric:tabular-nums}
+#aptQuick button{width:100%;border:0;background:#241e20;color:white;border-radius:28px;min-height:48px;font:600 16px system-ui;padding:10px;cursor:pointer;margin:10px 0}
+#aptQuick button:hover{background:#88253e}
+#aptQuick [hidden],#aptQuick[hidden]{display:none!important}
