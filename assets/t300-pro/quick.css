@@ -14,3 +14,11 @@
 #aptQuick button{width:100%;border:0;background:#241e20;color:white;border-radius:28px;min-height:48px;font:600 16px system-ui;padding:10px;cursor:pointer;margin:10px 0}
 #aptQuick button:hover{background:#88253e}
 #aptQuick [hidden],#aptQuick[hidden]{display:none!important}
+.product-detail #buyMedia{min-width:0}
+#buyMedia #main-product-image{border-radius:18px;object-fit:contain;background:#faf8f6;height:clamp(290px,53vh,560px);mix-blend-mode:multiply}
+#buyMedia .gallery-thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#buyMedia .gallery-thumb{width:100%;border-radius:9px;height:clamp(44px,6vw,78px);padding:3px;background:white}
+#buyMedia .gallery-thumb img{width:100%;height:100%;object-fit:contain}
+#buyMedia [aria-pressed=true]{outline:2px solid #97203b;outline-offset:-2px}
+#buyMedia #mediaLabel{text-align:center;font:500 14px/1.5 system-ui;margin:8px 0;color:#595050}
+@media(max-width:800px){#buyMedia #main-product-image{height:clamp(210px,34svh,350px)}}

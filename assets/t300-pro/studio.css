@@ -249,3 +249,12 @@ body:has(#t3) nav:not(#aptMainNav){position:static!important;inset:auto!importan
 #t3 #uploadT{margin-top:10px;background:#241e21;color:white}
 #t3 #anglesT button[aria-pressed=true]{background:#f2d4d7;border-color:#98273c}
 @media(max-width:760px){#t3 #orbitT{font-size:32px}#t3 #anglesT button{padding:8px 10px}}
+#t3 .thumbs{display:flex;max-width:100%;overflow-x:auto;scroll-snap-type:x proximity;padding:3px;gap:6px;scrollbar-width:thin}
+#t3 .thumbs button{flex:0 0 calc((100% - 30px)/6);height:auto;aspect-ratio:auto;scroll-snap-align:start;background:white;color:#453c3a;font-size:12px;line-height:1.6;font-weight:600}
+#t3 .thumbs button img{width:100%;height:clamp(46px,5vw,70px)}
+#t3 .thumbs button[aria-pressed=true],#t3 #buyIntent button[aria-pressed=true]{background:#faeced;color:#811c30;border-color:#a62540}
+#t3 #buyIntent{display:flex;gap:5px;margin:14px 0 6px}
+#t3 #buyIntent button{flex:1;width:auto;font:600 14px/1.2 system-ui;border:1px solid #dad4d4;border-radius:11px;color:#251f21;background:white;padding:8px 4px;min-height:44px}
+#t3 #buyIntent button:first-child{flex:1.6}
+#t3 #intentHelp{margin:6px 0 14px}
+@media(max-width:500px){#t3 .thumbs{gap:3px}#t3 .thumbs button{flex-basis:calc((100% - 15px)/6);font-size:11px;padding:1px}#t3 #buyIntent button{font-size:12px}}

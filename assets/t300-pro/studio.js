@@ -14,13 +14,16 @@
    main.src = image.src;
    byId('zoomT').href=image.src;
    main.alt = image.alt;
-   main.width = image.width;
-   main.height = image.height;
+   main.width = image.naturalWidth||Number(image.getAttribute("width"));
+   main.height = image.naturalHeight||Number(image.getAttribute('height'));
+   const strip=photos[index].parentElement;
+   strip.scrollLeft=photos[index].offsetLeft-photos[0].offsetLeft-(strip.clientWidth-photos[index].offsetWidth)/2;
+   document.dispatchEvent(new CustomEvent('t300:photo',{detail:{image_slot:index+1,image_type:photos[index].dataset.shot}}));
    byId('photoNote').textContent = photos[index].title;
    photos.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
  }
  photos.forEach((button,i) => button.addEventListener('click',()=>show(i)));
- field('finish').addEventListener('change',()=>show(field('finish').value==='Black'?2:0));
+ field('finish').addEventListener('change',()=>show(field('finish').value==='Black'?7:0));
 
  byId('previousT').onclick=()=>show(current-1);
  byId('nextT').onclick=()=>show(current+1);
@@ -31,7 +34,7 @@
  scenes.forEach((btn,i)=>btn.onclick=()=>{
    setting=setting===btn.dataset.setting?'':btn.dataset.setting;
    scenes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.setting===setting)));
-   if(setting)show(i+2);go(1,false);
+   if(setting)show(i+7);go(1,false);
    update();byId('t3request').scrollIntoView({block:'start'});
  });
  let logoUrl;
@@ -53,7 +56,15 @@
      preview.textContent='PNG or JPG, up to 3 MB';
    }else update();
  });
+ const intentButtons=[...byId('buyIntent').children];
+ const intentNotes=['Get sample and production prices together. Stands are quoted separately.','Request a sample price, shipping cost and available test records.','Compare unit prices by volume. Add quantities in Kit & QC.','Share your LED mix, housing and branding needs for engineering review.'];
+ const intentLabels=['Request sample & bulk pricing →','Request a sample quote →','Request volume pricing →','Request an OEM quote →'];
+ intentButtons.forEach((b,i)=>b.onclick=()=>{field('project').selectedIndex=i;update()});
  function update(){
+   const mode=field('project').selectedIndex;
+   intentButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)));
+   byId('intentHelp').textContent=intentNotes[mode];
+   options.querySelector('button.cta').textContent=intentLabels[mode];
    const custom = field('spectrum').value==='Custom mix';
    byId('mix').hidden = !custom;
    if(!logoUrl) byId('brandPreview').textContent=field('brand').value.trim()||'YOUR BRAND';
@@ -75,7 +86,7 @@
    const specs=[...options.querySelectorAll('[data-spec]')].filter(f=>f.value.trim()).map(f=>f.dataset.spec+': '+f.value.trim());
    if(picks('hardware').length)specs.push('Mounting: '+picks('hardware').join(', '));
    if(picks('qc').length)specs.push('QC: '+picks('qc').join(', '));
-   byId('pcRows').replaceChildren(...[['T300 PRO',field('finish').value+' · '+field('spectrum').value],['Order', (field('units').value||'TBC')+' units · '+(field('market').value||'Market open')],['Stand',layoutSummary()],['Control example',field('screenDemo').value||'None'],['Manual',field('manual').value||'To confirm'],['Packaging',field('pack').value],['Brand',field('brand').value||'To confirm'],['Kit',kit.concat(picks('hardware')).join(', ')||'No extras'],['Test records',picks('qc').join(', ')||'To confirm'],['Price tiers',field('tiers').value||'Request a quote']].map(row=>{const tr=document.createElement('tr');for(const v of row)tr.insertCell().textContent=v;return tr}));
+   byId('pcRows').replaceChildren(...[['T300 PRO',field('finish').value+' · '+field('spectrum').value],['Project',field('project').value],['Order', (field('units').value||'TBC')+' units · '+(field('market').value||'Market open')],['Stand',layoutSummary()],['Control example',field('screenDemo').value||'None'],['Manual',field('manual').value||'To confirm'],['Packaging',field('pack').value],['Brand',field('brand').value||'To confirm'],['Kit',kit.concat(picks('hardware')).join(', ')||'No extras'],['Test records',picks('qc').join(', ')||'To confirm'],['Price tiers',field('tiers').value||'Request a quote']].map(row=>{const tr=document.createElement('tr');for(const v of row)tr.insertCell().textContent=v;return tr}));
    const brief = ['T300 PRO | '+field('project').value,field('finish').value+' housing | '+spectrum,
     ...specs,...(setting?['Setting: '+setting]:[]),'Brand: '+(field('brand').value.trim()||'To confirm'),field('pack').value,
     ...(kit.length?['Requested kit: '+kit.join(', ')]:[]),
