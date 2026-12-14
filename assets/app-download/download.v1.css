@@ -1,0 +1,60 @@
+/* The two official badge assets retain their published proportions and artwork. */
+#h13.app-download{box-sizing:border-box;position:relative;background:#f6f6f6;color:#191b1f;padding:clamp(36px,4vw,64px) max(16px,4vw);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;scroll-margin-top:80px}
+#h13 #app-support{scroll-margin-top:80px}
+#h13 .app-inner{width:min(100%,1032px);margin:auto;display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:clamp(30px,6vw,96px);align-items:center}
+#h13 .app-copy{text-align:start;min-width:0}
+#h13 .apt-store-panel{background:#f35315;border-radius:8px;padding:clamp(22px,2.4vw,32px) clamp(20px,2.3vw,32px)}
+#h13 #app-download-title{margin:0 0 clamp(17px,1.6vw,24px);color:#fff;font-size:clamp(24px,2.2vw,32px);font-weight:800;font-style:italic;line-height:1.17;letter-spacing:.3px;text-transform:none;overflow-wrap:anywhere;text-wrap:balance}
+#h13 .app-links,#h13 .apt-codes{display:grid;grid-template-columns:minmax(0,3.357fr) minmax(0,2.992fr);align-items:center;gap:clamp(12px,1.25vw,20px)}
+#h13 .app-links .apt-store{position:relative;display:flex;justify-content:center;align-items:center;min-width:0;min-height:44px;box-sizing:border-box;border-radius:9px;text-decoration:none;transition:opacity .16s ease}
+#h13 .apt-store img{display:block;width:100%;max-width:none;height:auto;flex:none;pointer-events:none}
+#h13 .apt-store.apt-play{aspect-ratio:564/168}
+/* The supplied PNG includes 41 transparent pixels on every side. */
+#h13 .apt-store.apt-play img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:114.539%}
+#h13 .apt-store.apt-apple{aspect-ratio:119.664/40}
+#h13 .app-copy>p{font-size:16px;line-height:1.5;color:#42484e;max-width:48ch;margin:18px 0 6px}
+#h13 .apt-scan{width:100%}
+#h13 .apt-scan summary{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;gap:9px;cursor:pointer;font-weight:650;font-size:15px;list-style:none}
+#h13 .apt-scan summary::-webkit-details-marker{display:none}
+#h13 .apt-scan summary::after{content:"";display:inline-block;width:7px;height:7px;margin-inline-start:4px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg)}
+#h13 .apt-scan[open] summary::after{transform:translateY(2px) rotate(225deg)}
+#h13 .apt-codes{grid-template-columns:repeat(2,minmax(0,1fr));max-width:370px;margin-top:7px}
+#h13 .apt-codes a{display:flex;align-items:center;flex-direction:column;color:inherit;text-decoration:none;font-size:14px;font-weight:600;gap:6px}
+#h13 .apt-codes img{width:100%;max-width:156px;height:auto;border-radius:5px}
+#h13 :is(a,button,summary):focus-visible,#h13 .app-imageview:focus-visible{outline:3px solid #161616;outline-offset:4px}
+@media(hover:hover){#h13 .apt-store:hover{opacity:.85}#h13 .apt-scan summary:hover{text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:780px){
+ #h13.app-download{padding:30px 16px 36px}
+ #h13 .app-inner{grid-template-columns:1fr;gap:23px;width:min(100%,520px)}
+ #h13 .apt-store-panel{padding:22px 18px 23px}
+ #h13 .app-links{gap:12px}
+ #h13 .app-copy>p{margin:14px 0 0;font-size:15px}
+ #h13 .app-inner .app-screen{max-width:143px}
+}
+@media(max-width:580px){#h13 .apt-scan{display:none}}
+@media(max-width:359px){#h13 .app-links{grid-template-columns:minmax(0,1fr);gap:15px;justify-items:start}#h13 .apt-store.apt-play{width:158px}#h13 .apt-store.apt-apple{width:141px}}
+@media(prefers-reduced-motion:reduce){#h13 .app-links .apt-store{transition:none}}
+
+/* Existing screenshot gallery and lightbox. */
+#h13 .app-screens{display:flex;justify-content:center;align-items:start;gap:clamp(10px,1.4vw,23px)}
+#h13 .app-screen{display:block;min-width:0;flex:1 1 0;max-width:180px;color:inherit;text-decoration:none;text-align:center}
+#h13 .app-phone{overflow:hidden;display:block;border-radius:15px;background:#191a1d;border:4px solid #191a1d;box-shadow:0 4px 13px #18202822;transition:transform .2s ease, box-shadow .2s ease}
+#h13 .app-phone img{width:100%;height:auto;display:block;border-radius:9px;object-fit:contain}
+#h13 .app-screen-label{display:block;margin-top:9px;font-size:14px;line-height:1.35;color:#3e464d}
+@media(hover:hover){#h13 .app-screen:hover .app-phone{transform:translateY(-5px);box-shadow:0 11px 22px #18202830}}
+#h13 .app-screen:focus-visible .app-phone{transform:translateY(-5px)}
+#h13 .app-viewer{box-sizing:border-box;width:min(94vw,1000px);max-width:96vw;margin:auto;padding:0;border:0;border-radius:10px;background:#fff;color:#181b20;box-shadow:0 18px 60px #0006}
+#h13 .app-viewer:not([open]){display:none}
+#h13 .app-viewer::backdrop{background:#0a1019d9}
+#h13 .app-view-head,#h13 .app-view-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px}
+#h13 .app-view-head h3{margin:0;font-size:18px}
+#h13 .app-viewer button{display:inline-grid;place-items:center;box-sizing:border-box;min-height:40px;border:1px solid #b8c0c9;border-radius:6px;background:#fff;color:#20242b;padding:6px 13px;font:600 14px/1.25 Arial;cursor:pointer}
+#h13 .app-view-foot a{color:#9b1633;font-size:14px}
+#h13 .app-imageview{height:65vh;height:clamp(130px,calc(100dvh - 160px),760px);max-height:76vh;overflow:auto;overscroll-behavior:contain;background:#e6e8ea}
+#h13 .app-imageview img{display:block;width:100%;height:100%;object-fit:contain;margin:auto}
+#h13 .app-imageview.is-zoomed img{width:944px;max-width:none;height:auto;object-fit:fill}
+#h13 .app-view-actions{display:flex;gap:8px}
+@media(max-width:720px){#h13 .app-view-head,#h13 .app-view-foot{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){#h13 .app-phone{transition:none}#h13 .app-screen:is(:hover,:focus-visible) .app-phone{transform:none}}
+/* Keep the fixed email and WhatsApp shortcuts off the screenshot previews on narrow phones. */
+@media(max-width:420px){#h13 .app-screens{box-sizing:border-box;padding-right:46px}}
